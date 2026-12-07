@@ -2,7 +2,7 @@
    The app page is fetched fresh when there's internet (so updates arrive right away)
    and served from the phone's saved copy when there isn't.
    Songs and set lists are saved separately by the page itself. */
-const CACHE = 'songsheet-v2';
+const CACHE = 'songsheet-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -36,8 +36,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
 
   // The app itself: internet first, saved copy when offline.
+  // ask GitHub for a fresh copy every time (no-cache), so a new upload shows up right away
   e.respondWith(
-    fetch(req).then(r => {
+    fetch(req, { cache: 'no-cache' }).then(r => {
       if (r.ok) caches.open(CACHE).then(c => c.put(req, r.clone()));
       return r;
     }).catch(() => caches.match(req).then(hit => hit || caches.match('index.html')))
