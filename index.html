@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVhYV1uUBuRiXBNMhhkY2GKcVYvSHFva13p59aPXyXHFR4eN2sBNKD2zyusJSSmo5kpTYppZFgmGxHz5rH//wDy2GNnYjqYlo9jKRqvp2M8PE1eSzGJdVOJiHmGeF6vjSKJhnWfqs2csdb/AADBp13///8/Pz88SGEA//9QPyJ/IUhff797gHt7gnh8gHV1kcWKkYqHj4LWsivEurDtu70AAAAmGQw3JhFQWWZQNg9pamd0dGxtZlUDNpn9/fkcEwo6M54GAAAAQHRSTlPz/vv/C/n+n//+//7////+/2D//wH/Dh8KCRpoqqRX/2YK/wH/AQQVAWj/CG28//9Gi/8a/wD///7/+vz7////wNY0iAAAAnNJREFUeNpNk4fSmzAQhE8SQmA6rn/v6T0REpKM3/+tsgI7k/PYM2Y/9m6ukF4i0frqURFZS6Tur7TeJfGZ1jTLb1rvlbNzUPyq5L5Th80FSPTbo7Op5dI570NwlpyUt11yBhK9v3OW+2J+GzmIXMhB7K7ODntuvaSUbNoe27YF53LGpLrZJAB2hycO14Ka7LksjzFayxjLmbzREfh4c0fQmyyrsuMSJASLCEVgrxjKgj5N2QKU6TiOUc/pi76i35JFfV2tp2n6XkZdCDETjPk9UtzmjGgNfwDRgkyMhfB3mj4TY/RawWA9A2QG6GLOEhw9UedB/qqq7XYLAPkHMwyDiVlG6/wPUi7WU4GIRTyLcYgRPQR65n6SChF4qKppDibOwCiK1gb/lci7ueCH7Vzl+A9IyzZFfwmDIRYTjs16O2XGXFIcyxaD8eTSNJXCDOM4sGpqUOLptADHFpIn4jzl8O1707OM+uGEj+nHogTAv2F9MMSmMQP2QJzELMPCCAAYfqpIeR6aP5KaWGIPAwQ6VaCnnnOn0KhAYVVzuc5QYpTxvumLsmyxNq6jhLijvK5r2WRsOBv04lNREk9Tl5BWjvOwWq3qwC5NGEWN/5I4KUwzCZZbwoMcgGFsNIbVq3qFDhYheaF3uvOOe7kQhsUfFMEkOe86fYDDB8WxsTJmOQOnYQxB8lTNO3l4eY+d5J7y1UqwVz5i1Iw8YQzXm3ntcWNxZJYHmbOcjyyXeN17uo7HtxxOohx5G/segKJ1Htc365fT011wKSfPsf9Oekeh0/8f72YDkxAC5lvgRjGhRG+Ws6fz+e/wQofzp6jGq92dhb/6sYHa7tHYyQAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Song Sheet">
 <meta name="application-name" content="Song Sheet">
 <meta name="theme-color" content="#f7f5f0" id="themeMeta">
@@ -31,6 +32,20 @@ button{min-height:44px;min-width:44px;border:1px solid var(--line);background:va
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+#printArea{display:none}
+@media print{
+  body{display:block!important;overflow:visible!important;height:auto!important;background:#fff!important;color:#000!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;font:11pt/1.35 "Atkinson Hyperlegible",Arial,sans-serif;color:#000}
+  .pa-head h1{font-size:18pt;margin:0 0 4pt}.pa-head ol{font-size:12pt;margin:6pt 0 0}
+  .pa-song{break-before:page}.pa-song h2{font-size:16pt;margin:0}.pa-meta,.pa-ord{margin:2pt 0;font-size:10pt;color:#333}
+  .pa-song section{break-inside:avoid;margin-top:8pt}.pa-song h3{font-size:10.5pt;margin:0 0 2pt;text-transform:none;color:#555}
+  #printArea .ln{display:flex;flex-wrap:wrap;align-items:flex-end;margin:0 0 3pt}
+  #printArea .wg{display:inline-flex;align-items:flex-end}
+  #printArea .sg{display:inline-flex;flex-direction:column;white-space:pre-wrap}
+  #printArea .ch{font-weight:700;font-size:10pt;min-height:1.2em;padding-right:.3em;color:#000;text-decoration:none}
+  #printArea .ln.only .sg{margin-right:.6em}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -62,10 +77,14 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 <style>
 .top button{padding:0 10px;font-size:15px}
 .top .thb{display:grid;justify-items:center;align-content:center;gap:0;padding:0 6px;min-width:46px;line-height:1}
+.reflink{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
 .thb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.thb small{font-size:10px;color:var(--mute)}
 .top .tp button{padding:0;min-width:40px}
 #clk button{padding:0 8px;min-width:40px}#clk .cr{gap:5px}#cSig{padding:0 2px;max-width:64px}
 #clk .cb{min-width:50px}#clk .cb output{font-size:26px}
+#liveBar{display:flex;align-items:center;gap:10px;padding:6px max(3vw,10px);background:var(--accent);color:var(--onacc);font-weight:700;font-size:14px}
+#liveBar[hidden]{display:none}#liveBar span{flex:1}#liveBar button{min-height:36px;background:var(--panel);color:var(--ink);border-color:var(--panel)}
+#capoSel{min-height:40px;font-size:15px}
 #clk{border-bottom:1px solid var(--line);padding:8px max(3vw,10px);display:grid;gap:8px;background:var(--panel)}
 #clk[hidden]{display:none}
 .cr,.cr2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -114,6 +133,7 @@ body.nochords .stage .instr{display:block}
     <button id="cHide">Hide</button>
   </div>
 </section>
+<div id="liveBar" hidden><span id="liveTxt"></span><button id="liveStop">Stop</button></div>
 <main class="stage" id="stage" aria-live="polite"></main>
 
 <style>
@@ -124,7 +144,7 @@ body.nochords .stage .instr{display:block}
 .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-start;padding-right:min(96px,21vw)}
 .ctl button{padding:0 8px;min-height:40px;font-size:15px}
 .ctl input{min-height:40px!important}
-#moreRow[hidden]{display:none}
+#moreRow{display:grid;gap:5px}#moreRow[hidden]{display:none}.ctlfull{padding-right:0!important}
 #moreBtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ctl1{padding-right:0}
 .sz{display:inline-flex;gap:6px;flex:none}
@@ -151,10 +171,18 @@ body.nochords .stage .instr{display:block}
     <button id="lyrBtn" aria-pressed="false">Lyrics</button>
     <button id="moreBtn" aria-expanded="false" aria-controls="moreRow">More</button>
   </div>
-  <div class="ctl" id="moreRow" hidden>
-    <span class="sz"><button id="szDn" aria-label="Smaller text">A−</button><button id="szUp" aria-label="Bigger text" style="font-size:19px">A+</button></span>
-    <button id="auto" title="Auto-advance every N seconds">Auto</button>
-    <input id="secs" type="number" min="3" max="120" value="20" aria-label="Seconds per section">
+  <div id="moreRow" hidden>
+    <div class="ctl ctlfull">
+      <select id="capoSel" class="fsel" aria-label="Capo"><option value="0">Capo –</option><option value="1">Capo 1</option><option value="2">Capo 2</option><option value="3">Capo 3</option><option value="4">Capo 4</option><option value="5">Capo 5</option><option value="6">Capo 6</option><option value="7">Capo 7</option><option value="8">Capo 8</option><option value="9">Capo 9</option></select>
+      <button id="numBtn" aria-pressed="false">1-4-5</button>
+      <button id="leadBtn">Lead</button>
+      <button id="followBtn">Follow</button>
+    </div>
+    <div class="ctl">
+      <span class="sz"><button id="szDn" aria-label="Smaller text">A−</button><button id="szUp" aria-label="Bigger text" style="font-size:19px">A+</button></span>
+      <button id="auto" title="Auto-advance every N seconds">Auto</button>
+      <input id="secs" type="number" min="3" max="120" value="20" aria-label="Seconds per section">
+    </div>
   </div>
   <div id="msg" role="status"></div>
 </footer>
@@ -166,6 +194,7 @@ body.nochords .stage .instr{display:block}
 .card h2{margin:0;font-size:22px}
 .topbar{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;gap:8px;background:var(--panel);margin:-18px -18px 0;padding:12px 18px;border-bottom:1px solid var(--line)}
 .topbar h2{flex:1;font-size:20px}
+.card .row label.wide{grid-column:1/-1}
 .secbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .secbar select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-weight:700;color:var(--ink)}
 .secbar .help{margin:0;font-size:13px}
@@ -213,6 +242,8 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 #setForm{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--bg)}
 #setForm input{background:var(--panel)}
 .lib li{align-items:stretch}
+.setli{flex-wrap:nowrap}.setmain{flex:1;display:grid;gap:4px;min-width:0}
+.skey{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);font-weight:700;font-size:14px;padding:0 6px;justify-self:start}
 .lib .num{display:grid;place-items:center;min-width:34px;font-weight:700;color:var(--accent);font-size:18px}
 .lib li button.open{flex:1;text-align:left;display:grid;align-content:center;line-height:1.25;padding:8px 12px}
 .lib li button.open small{color:var(--mute);font-size:13px}
@@ -231,6 +262,7 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
       <label>Original key<input id="fKey" placeholder="e.g. C#m"></label>
       <label>Tempo (BPM)<input id="fBpm" type="number" inputmode="numeric" min="30" max="260" placeholder="e.g. 72"></label>
       <label>Time<select id="fTime" class="fsel"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>12/8</option></select></label>
+      <label class="wide">Reference link (YouTube, Spotify…)<input id="fLink" type="url" inputmode="url" placeholder="https://youtu.be/…"></label>
     </div>
     <div class="seg" id="edMode" role="tablist" aria-label="Editor">
       <button data-m="text">1 · Lyrics and sections</button>
@@ -426,7 +458,7 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
     </div>
     <p class="help" id="libHint"></p>
     <ul class="lib" id="libList"></ul>
-    <div class="acts" id="setActs" hidden><button id="setClear">Remove all songs from this date</button></div>
+    <div class="acts" id="setActs" hidden><button id="setPrint" class="on">Print / save PDF</button><button id="setClear">Remove all songs from this date</button></div>
     <details id="shBox">
       <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Band settings</summary>
       <div style="display:grid;gap:10px;padding-top:6px">
@@ -591,25 +623,43 @@ const FILL=/^(\||-|\/|x\d+|\(?\d+x\)?|\(|\)|,|N\.?C\.?)$/i;
 const isChordLine=l=>{const t=l.trim().split(/\s+/).filter(Boolean);return t.length>0&&t.some(x=>CH.test(x.replace(/,$/,"")))&&t.every(x=>CH.test(x.replace(/,$/,""))||FILL.test(x))};
 const SH=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],FL=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
 const NI={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
-let flatsTouched=false;
-const tn=n=>{const i=NI[n];if(i===undefined||(!shift&&!flatsTouched))return n;const j=((i+shift)%12+12)%12;return(flats?FL:SH)[j]};
-const tc=c=>c.replace(/^([A-G][#b]?)/,(m,n)=>tn(n)).replace(/\/([A-G][#b]?)/,(m,n)=>"/"+tn(n));
+let flatsTouched=false,capo=+store.get("ss.capo",0)||0,numbers=!!store.get("ss.nums",false),printing=false;
+// move a chord by k semitones (k=0 keeps the original spelling unless sharps/flats were chosen)
+// keys that are written with flats (F, Bb, Eb… and Dm, Gm, Cm…)
+const FLAT_MAJ=[5,10,3,8,1,6],FLAT_MIN=[2,7,0,5,10,3];
+function keyName(pc,minor){pc=((pc%12)+12)%12;return((minor?FLAT_MIN:FLAT_MAJ).includes(pc)?FL:SH)[pc]+(minor?"m":"")}
+let printKey=null;
+function flatsFor(k){if(flatsTouched)return flats;const a=keyRootPc(printKey!==null?printKey:(typeof song==="function"&&song()?song().key:""));if(!a)return flats;return(a.minor?FLAT_MIN:FLAT_MAJ).includes(((a.pc+k)%12+12)%12)}
+function tBy(c,k){const fl=flatsFor(k);const f=n=>{const i=NI[n];if(i===undefined||(!k&&!flatsTouched))return n;return(fl?FL:SH)[((i+k)%12+12)%12]};
+  return c.replace(/^([A-G][#b]?)/,(m,n)=>f(n)).replace(/\/([A-G][#b]?)/,(m,n)=>"/"+f(n))}
+const tc=c=>tBy(c,printing?shift:shift-capo); // what's shown: guitar shapes when a capo is on
+const tn=n=>tBy(n,shift-capo);
+const DEG={0:"1",1:"b2",2:"2",3:"b3",4:"3",5:"4",6:"#4",7:"5",8:"b6",9:"6",10:"b7",11:"7"};
+function keyRootPc(k){const m=String(k||"").trim().match(/^([A-G][#b]?)(m(?!aj))?/);if(!m||NI[m[1]]===undefined)return null;return{pc:NI[m[1]],minor:!!m[2]}}
+// Nashville number for a chord, relative to the song's major key (minor keys use their relative major, so the tonic minor is 6m)
+function numOf(c,key){const k=keyRootPc(key);if(!k)return c;const tonic=(k.pc+(k.minor?3:0))%12;
+  const m=c.match(/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/);if(!m||NI[m[1]]===undefined)return c;
+  const d=x=>DEG[((NI[x]-tonic)%12+12)%12];return d(m[1])+m[2]+(m[3]&&NI[m[3]]!==undefined?"/"+d(m[3]):"")}
+function songKeyNow(){const k=String(song().key||"").trim();return k?tBy(k,shift):""}
+// key chosen for a song on the selected date, as a shift in semitones (0 when none)
+function setKeyShift(id){const st=curSet(),sg=songs.find(x=>x.id===id);if(!st||!sg||!st.ids.includes(id))return 0;const want=st.keys&&st.keys[id];
+  const a=keyRootPc(sg.key),b=keyRootPc(want);if(!a||!b)return 0;let d=((b.pc-a.pc)%12+12)%12;if(d>6)d-=12;return d}
 
 function colorFor(name){const n=name.toLowerCase();
   if(n.includes("pre"))return"#14b8a6";if(n.includes("chorus")||n.includes("tag"))return"#f97316";
   if(n.includes("verse"))return"#3b82f6";if(n.includes("bridge"))return"#a855f7";return"#94a3b8"}
 
-function songMeta(text){const t=String(text||"");const b=t.match(/^\s*(?:tempo|bpm)\s*:\s*(\d{2,3})/im),ts=t.match(/^\s*time\s*:\s*(\d{1,2})\s*\/\s*(\d{1,2})/im);
-  return{bpm:b?Math.max(30,Math.min(260,+b[1])):0,time:ts?ts[1]+"/"+ts[2]:""}}
-function stripMeta(text){return String(text||"").replace(/^\s*(tempo|bpm|time)\s*:.*\n?/gim,"")}
-function withMeta(text,bpm,time){const head=[];if(+bpm)head.push("Tempo: "+(+bpm));if(time&&time!=="4/4")head.push("Time: "+time);return(head.length?head.join("\n")+"\n":"")+stripMeta(text).replace(/^\n+/,"")}
+function songMeta(text){const t=String(text||"");const b=t.match(/^\s*(?:tempo|bpm)\s*:\s*(\d{2,3})/im),ts=t.match(/^\s*time\s*:\s*(\d{1,2})\s*\/\s*(\d{1,2})/im),lk=t.match(/^\s*link\s*:\s*(https:\/\/\S+)/im);
+  return{bpm:b?Math.max(30,Math.min(260,+b[1])):0,time:ts?ts[1]+"/"+ts[2]:"",link:lk?lk[1]:""}}
+function stripMeta(text){return String(text||"").replace(/^\s*(tempo|bpm|time|link)\s*:.*\n?/gim,"")}
+function withMeta(text,bpm,time,link){if(link===undefined)link=songMeta(text).link;const head=[];if(+bpm)head.push("Tempo: "+(+bpm));if(time&&time!=="4/4")head.push("Time: "+time);if(/^https:\/\/\S+$/.test(String(link||"").trim()))head.push("Link: "+String(link).trim());return(head.length?head.join("\n")+"\n":"")+stripMeta(text).replace(/^\n+/,"")}
 function parse(text){
   const secs={},list=[];let order=null,s=null;
   for(const raw of text.replace(/\r/g,"").split("\n")){
     const m=raw.match(/^\s*\[(.+?)\]\s*$/);
     const o=raw.match(/^\s*order\s*:\s*(.+)$/i);
     if(o){order=o[1].split(",").map(x=>x.trim()).filter(Boolean);continue}
-    if(/^\s*(tempo|bpm|time)\s*:/i.test(raw))continue;
+    if(/^\s*(tempo|bpm|time|link)\s*:/i.test(raw))continue;
     if(m){s={name:m[1].trim(),lines:[]};secs[s.name.toLowerCase()]=s;list.push(s);continue}
     if(!s){if(raw.trim()){s={name:"Song",lines:[]};secs.song=s;list.push(s)}else continue}
     s.lines.push(raw.replace(/\s+$/,""));
@@ -632,7 +682,9 @@ function parse(text){
   return out;
 }
 
-function chSpan(t){const raw=t.replace(/,$/,"");if(!CH.test(raw))return`<span class="ch">${esc(t)}</span>`;const c=tc(raw);return`<span class="ch tap" data-c="${esc(c)}">${esc(c)}</span>`}
+function chSpan(t){const raw=t.replace(/,$/,"");if(!CH.test(raw))return`<span class="ch">${esc(t)}</span>`;
+  const c=tc(raw),shown=numbers&&!printing?numOf(tBy(raw,shift),songKeyNow()):c;
+  return`<span class="ch tap" data-c="${esc(c)}">${esc(shown)}</span>`}
 function rowHTML(r){
   if(!r.c)return`<div class="ln"><span class="sg"><span class="ch"></span>${esc(r.w)}</span></div>`;
   const marks=[...r.c.matchAll(/\S+/g)].map(m=>({i:m.index,t:m[0]}));
@@ -654,9 +706,13 @@ function song(){return songs.find(s=>s.id===cur)||songs[0]}
 function render(keep){secWordsCache.clear();
   const s=song();pages=parse(s.text);
   $("tTitle").textContent=s.title||"Untitled";
-  {const sp=setlist.indexOf(s.id),st=curSet();$("tSub").textContent=(s.artist||"")+(sp>=0?`${s.artist?" · ":""}${niceDate(st.date)} · song ${sp+1} of ${setlist.length}`:"")}
+  {const sp=setlist.indexOf(s.id),st=curSet(),bits=[s.artist||""];
+   if(sp>=0)bits.push(`${niceDate(st.date)} · song ${sp+1} of ${setlist.length}`);
+   if(capo)bits.push(`Capo ${capo}: ${s.key?tBy(s.key.trim(),shift-capo):""} shapes`);
+   $("tSub").textContent=bits.filter(Boolean).join(" · ");
+   const lk=songMeta(s.text).link;if(lk){const a=document.createElement("a");a.href=lk;a.target="_blank";a.rel="noopener";a.className="reflink";a.textContent="▶ Reference";$("tSub").append(" ",a)}}
   const nextSong=(()=>{const sp=setlist.indexOf(s.id);const nid=sp>=0?setlist[sp+1]:null;const ns=nid&&songs.find(x=>x.id===nid);return ns?ns.title:""})();
-  const k=s.key?tc(s.key.trim()):"Key";$("key").textContent=(shift?`${k} (${shift>0?"+":""}${shift})`:k);
+  const k=s.key?tBy(s.key.trim(),shift):"Key";$("key").textContent=(shift?`${k} (${shift>0?"+":""}${shift})`:k);
   const anyWords=pages.some(p=>p.hasWords);
   $("stage").innerHTML=pages.map((p,i)=>{const n=pages[i+1];
     return`<section class="pg" style="--c:${colorFor(p.name)}" aria-label="${esc(p.name)}">
@@ -673,10 +729,10 @@ function go(i,instant){
   const pg=$("stage").children[idx];const st=$("stage");
   st.style.scrollBehavior=instant?"auto":"";st.scrollTo({left:pg.offsetLeft-st.offsetLeft});
   document.querySelectorAll(".chip").forEach((c,k)=>c.classList.toggle("cur",k===idx));
-
+  if(typeof sendLive==="function")sendLive();
 }
 let sT;$("stage").addEventListener("scroll",()=>{clearTimeout(sT);sT=setTimeout(()=>{const st=$("stage");const i=Math.round(st.scrollLeft/st.clientWidth);
-  if(i!==idx){idx=i;document.querySelectorAll(".chip").forEach((c,k)=>c.classList.toggle("cur",k===idx))}},90)});
+  if(i!==idx){idx=i;document.querySelectorAll(".chip").forEach((c,k)=>c.classList.toggle("cur",k===idx));sendLive()}},90)});
 let sayT;function say(t){$("msg").textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>{$("msg").textContent=""},3500)}
 
 function setPos(){return setlist.indexOf(cur)}
@@ -685,7 +741,8 @@ function songListFor(){return setlist.includes(cur)?setlist.slice():[...songs].s
 function jumpSong(d){const L=songListFor(),i=L.indexOf(cur),t=L[i+d];
   if(!t){say(d>0?(setlist.includes(cur)?"That was the last song in the set list.":"That was the last song."):(setlist.includes(cur)?"This is the first song in the set list.":"This is the first song."));return false}
   openSong(t);return true}
-function openSong(id,atEnd){cur=id;shift=0;store.set("ss.cur",cur);render();loadSongTempo();if(atEnd)go(pages.length-1,true);say(`Now: ${song().title}`)}
+function openSong(id,atEnd,keepShift){cur=id;if(!keepShift)shift=setKeyShift(id);store.set("ss.cur",cur);render();loadSongTempo();if(atEnd)go(pages.length-1,true);
+  const st=curSet(),k=st&&st.keys&&st.keys[id];say(`Now: ${song().title}${k&&shift?` · in ${k} for ${niceDate(st.date)}`:""}`)}
 function step(d){
   if(d>0&&idx>=pages.length-1){const p=setPos();if(p>=0&&setlist[p+1]){openSong(setlist[p+1]);return}}
   if(d<0&&idx<=0){const p=setPos();if(p>0){openSong(setlist[p-1],true);return}}
@@ -698,8 +755,8 @@ document.addEventListener("keydown",e=>{if(document.querySelector(".dlg.open"))r
   else if(["ArrowLeft","PageUp","ArrowUp","Backspace"].includes(e.key)){e.preventDefault();step(-1)}});
 $("stage").addEventListener("click",e=>{const cs=e.target.closest(".ch.tap");if(cs){openChords(cs.dataset.c);return}if(e.target.closest("button,a"))return;const w=innerWidth;e.clientX>w*0.6?step(1):e.clientX<w*0.25&&step(-1)});
 
-$("up").onclick=()=>{shift=(shift+1)%12;if(shift>6)shift-=12;render(true)};
-$("dn").onclick=()=>{shift=(shift-1)%12;if(shift<-6)shift+=12;render(true)};
+$("up").onclick=()=>{shift=(shift+1)%12;if(shift>6)shift-=12;render(true);sendLive()};
+$("dn").onclick=()=>{shift=(shift-1)%12;if(shift<-6)shift+=12;render(true);sendLive()};
 $("key").onclick=()=>{flats=!flats;flatsTouched=true;render(true);say(flats?"Showing flats.":"Showing sharps.")};
 let noChords=!!store.get("ss.nochords",false);
 function applyNoChords(){document.body.classList.toggle("nochords",noChords);$("lyrBtn").classList.toggle("on",noChords);$("lyrBtn").setAttribute("aria-pressed",noChords);$("lyrBtn").textContent=noChords?"Show chords":"Lyrics"}
@@ -743,6 +800,7 @@ function nearestPage(name){for(let k=1;k<=pages.length;k++){const j=(idx+k)%page
 /* Follows the singer: jumps to whichever section is being sung, in any order.
    Repeated sections (e.g. Chorus) go to the next time that section appears. */
 function heard(t){
+  if(liveMode==="follow")return;
   const said=words(t).slice(-8);if(said.length<3||Date.now()-lastAdv<3000)return;
   const p=pages[idx];if(!p)return;
   const sc=new Map();
@@ -818,7 +876,7 @@ $("mic").onclick=()=>{
 };
 
 function openEd(s){$("fTitle").value=s.title||"";$("fArtist").value=s.artist||"";$("fKey").value=s.key||"";
-  {const m=songMeta(s.text);$("fBpm").value=m.bpm||"";$("fTime").value=m.time||"4/4"}$("fText").value=stripMeta(s.text||"").replace(/^\n+/,"");
+  {const m=songMeta(s.text);$("fBpm").value=m.bpm||"";$("fTime").value=m.time||"4/4";$("fLink").value=m.link||""}$("fText").value=stripMeta(s.text||"").replace(/^\n+/,"");
   $("edDlg").dataset.id=s.id;$("edNote").textContent="";$("edDlg").classList.add("open");
   edMode="";pm=null;psel=null;const hasLyrics=toModel(s.text||"").some(x=>x.t==="pair"&&x.lyric.trim()&&!/^Type your lyric line here$/.test(x.lyric.trim()));
   setEdMode(hasLyrics?"place":"text");if(!hasLyrics)$("fText").focus()}
@@ -828,7 +886,7 @@ $("edSave").onclick=async()=>{
   if(!api()){$("edNote").textContent="Not connected to the shared song list, so this can't be saved. Ask your band admin for the link.";return}
   syncEditorText();
   const id=$("edDlg").dataset.id;
-  const s={id,title:$("fTitle").value.trim()||"Untitled",artist:$("fArtist").value.trim(),key:$("fKey").value.trim(),text:withMeta($("fText").value,$("fBpm").value,$("fTime").value)};
+  const s={id,title:$("fTitle").value.trim()||"Untitled",artist:$("fArtist").value.trim(),key:$("fKey").value.trim(),text:withMeta($("fText").value,$("fBpm").value,$("fTime").value,$("fLink").value)};
   $("edSave").disabled=true;$("edNote").textContent="Saving to the shared song list…";
   try{await post({action:"save",song:s});
     const i=songs.findIndex(x=>x.id===id);if(i>=0)songs[i]=s;else songs.push(s);cacheSongs();
@@ -848,10 +906,31 @@ $("edDel").onclick=async()=>{const id=$("edDlg").dataset.id;
 let libTab="all";
 const fold=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9#\s]/g," ");
 function matches(sg,q){const hay=fold(sg.title+" "+sg.artist+" "+sg.text);return fold(q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+// when a song was last played, from past dates in the schedule
+function printSet(){const st=curSet();if(!st||!st.ids.length)return;
+  const keep={shift,cur,flatsTouched,flats};printing=true;let h=`<header class="pa-head"><h1>${esc(niceDate(st.date,true))}</h1>${st.name?`<p>${esc(st.name)}</p>`:""}<ol>`;
+  const list=st.ids.map(id=>songs.find(x=>x.id===id)).filter(Boolean);
+  h+=list.map(sg=>{shift=setKeyShift(sg.id);printKey=sg.key||"";return`<li>${esc(sg.title)}${sg.key?` — ${esc(tBy(sg.key,shift))}`:""}</li>`}).join("")+`</ol></header>`;
+  for(const sg of list){shift=setKeyShift(sg.id);printKey=sg.key||"";const m=songMeta(sg.text);
+    const secs=parse(sg.text),ord=(String(sg.text).match(/^\s*order\s*:\s*(.+)$/im)||[])[1];
+    h+=`<article class="pa-song"><h2>${esc(sg.title)}</h2><p class="pa-meta">${esc([sg.artist,sg.key&&("Key "+tBy(sg.key,shift)),m.bpm&&(m.bpm+" BPM"),m.time&&m.time!=="4/4"&&m.time].filter(Boolean).join(" · "))}</p>`+
+      (ord?`<p class="pa-ord"><b>Order:</b> ${esc(ord)}</p>`:"")+
+      secs.map(p=>`<section><h3>${esc(p.name)}</h3>${p.rows.map(rowHTML).join("")}</section>`).join("")+`</article>`}
+  printing=false;printKey=null;shift=keep.shift;
+  let pa=$("printArea");if(!pa){pa=document.createElement("div");pa.id="printArea";document.body.append(pa)}pa.innerHTML=h;
+  render(true);
+  try{window.print()}catch(e){say("Printing isn't available here. Open the site in your browser to print.")}}
+function history(id){const t=todayStr();const ds=schedule.filter(x=>x.ids.includes(id)&&String(x.date)<=t).map(x=>String(x.date)).sort();return{count:ds.length,last:ds[ds.length-1]||""}}
+function agoText(ds){const m=String(ds).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return"";const d=new Date(+m[1],+m[2]-1,+m[3]),n=new Date();n.setHours(0,0,0,0);
+  const days=Math.round((n-d)/864e5);return days===0?"today":days<7?`${days} day${days===1?"":"s"} ago`:days<60?`${Math.round(days/7)} week${Math.round(days/7)===1?"":"s"} ago`:niceDate(ds)}
+function keyOptions(sg,sel){const a=keyRootPc(sg.key);if(!a)return"";
+  const opts=Array.from({length:12},(_,i)=>keyName(a.pc+i,a.minor));
+  return`<option value="">Key ${esc(sg.key)}</option>`+opts.slice(1).map(k=>`<option value="${esc(k)}"${k===sel?" selected":""}>Key ${esc(k)}</option>`).join("")}
 function songRow(sg,i,inSet){
-  const meta=[sg.artist,sg.key&&("Key "+sg.key)].filter(Boolean).join(" · ");
+  const h=history(sg.id),meta=[sg.artist,sg.key&&("Key "+sg.key),inSet?"":(h.last?`last played ${agoText(h.last)}${h.count>1?` (${h.count}×)`:""}`:"not played yet")].filter(Boolean).join(" · ");
   const open=`<button class="open" data-open="${esc(sg.id)}">${esc(sg.title)}${meta?`<small>${esc(meta)}</small>`:""}</button>`;
-  if(inSet)return`<li class="${sg.id===cur?"cur":""}"><span class="num">${i+1}</span>${open}<button class="mini" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button class="mini" data-down="${i}" aria-label="Move down"${i===setlist.length-1?" disabled":""}>↓</button><button class="mini" data-rm="${i}" aria-label="Remove from set list">✕</button></li>`;
+  if(inSet){const st=curSet(),kk=st&&st.keys?st.keys[sg.id]||"":"";const ksel=sg.key&&keyRootPc(sg.key)?`<select class="skey" data-skey="${esc(sg.id)}" aria-label="Key for this date">${keyOptions(sg,kk)}</select>`:"";
+    return`<li class="${sg.id===cur?"cur":""} setli"><span class="num">${i+1}</span><div class="setmain">${open}${ksel}</div>`+`<button class="mini" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button class="mini" data-down="${i}" aria-label="Move down"${i===setlist.length-1?" disabled":""}>↓</button><button class="mini" data-rm="${i}" aria-label="Remove from set list">✕</button></li>`;}
   const has=setlist.includes(sg.id),st=curSet(),lab=st?niceDate(st.date).replace(/^\w+,?\s*/,""):"Set";
   return`<li class="${sg.id===cur?"cur":""}">${open}<button class="addset${has?" in":""}" data-add="${esc(sg.id)}">${has?"✓ "+esc(lab):"+ "+esc(lab)}</button></li>`}
 function drawSetPick(){sortSched();const t=todayStr();
@@ -882,7 +961,7 @@ $("libBtn").onclick=()=>{$("libQ").value="";$("setForm").hidden=true;libTab=setl
 $("libClose").onclick=()=>$("libDlg").classList.remove("open");
 $("libList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.open){$("libDlg").classList.remove("open");openSong(d.open);return}
-  if(d.add){if(!curSet()){const ns={id:"set"+Date.now(),date:nextSundayStr(),name:"",ids:[]};schedule.push(ns);activeSet=ns.id;bindSet();say(`Started a set list for ${niceDate(ns.date)}. Change the date in Schedule → Edit.`)}
+  if(d.add){if(!curSet()){const ns={id:"set"+Date.now(),date:nextSundayStr(),name:"",ids:[],keys:{}};schedule.push(ns);activeSet=ns.id;bindSet();say(`Started a set list for ${niceDate(ns.date)}. Change the date in Schedule → Edit.`)}
     const i=setlist.indexOf(d.add);if(i>=0)setlist.splice(i,1);else setlist.push(d.add);saveSet()}
   else if(d.up){const i=+d.up;[setlist[i-1],setlist[i]]=[setlist[i],setlist[i-1]];saveSet()}
   else if(d.down){const i=+d.down;[setlist[i+1],setlist[i]]=[setlist[i],setlist[i+1]];saveSet()}
@@ -891,7 +970,7 @@ $("libList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d
 $("setPick").onchange=()=>{activeSet=$("setPick").value;bindSet();$("setForm").hidden=true;drawLib();render(true)};
 $("setNew").onclick=()=>openSetForm(true);$("setEdit").onclick=()=>openSetForm(false);$("setCancel").onclick=()=>{$("setForm").hidden=true};
 $("setSave").onclick=()=>{const date=$("setDate").value||todayStr(),name=$("setName").value.trim();
-  if($("setForm").dataset.mode==="new"){const ns={id:"set"+Date.now(),date,name,ids:[]};schedule.push(ns);activeSet=ns.id}
+  if($("setForm").dataset.mode==="new"){const ns={id:"set"+Date.now(),date,name,ids:[],keys:{}};schedule.push(ns);activeSet=ns.id}
   else{const st=curSet();if(st){st.date=date;st.name=name}}
   bindSet();$("setForm").hidden=true;saveSet();drawLib();render(true)};
 $("setDel").onclick=()=>{const st=curSet();if(!st)return;
@@ -899,8 +978,13 @@ $("setDel").onclick=()=>{const st=curSet();if(!st)return;
   $("setDel").dataset.sure="";$("setDel").textContent="Delete this set list";
   schedule=schedule.filter(x=>x.id!==st.id);store.set("ss.sched",schedule);if(api())post({action:"deleteSet",id:st.id}).catch(e=>say("Not deleted for the band: "+e.message));
   pickDefaultSet();$("setForm").hidden=true;drawLib();render(true)};
+$("libList").addEventListener("change",e=>{const sel=e.target.closest(".skey");if(!sel)return;const st=curSet();if(!st)return;
+  st.keys=st.keys||{};if(sel.value)st.keys[sel.dataset.skey]=sel.value;else delete st.keys[sel.dataset.skey];saveSet();
+  if(cur===sel.dataset.skey){shift=setKeyShift(cur);render(true);sendLive()}
+  say(sel.value?`${songs.find(x=>x.id===sel.dataset.skey).title} will open in ${sel.value} on ${niceDate(st.date)}.`:"Back to the original key.")});
 $("libTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;libTab=b.dataset.t;drawLib()};
 $("libQ").addEventListener("input",()=>{if($("libQ").value.trim()&&libTab==="set"&&!setlist.length)libTab="all";drawLib()});
+$("setPrint").onclick=printSet;
 $("setClear").onclick=()=>{if($("setClear").dataset.sure!=="1"){$("setClear").dataset.sure="1";$("setClear").textContent="Tap again to clear for everyone";return}
   $("setClear").dataset.sure="";$("setClear").textContent="Remove all songs from this date";setlist.length=0;saveSet();drawLib();render(true)};
 $("libNew").onclick=()=>{$("libDlg").classList.remove("open");openEd({id:"s"+Date.now(),title:"",artist:"",key:"",text:"[Verse 1]\nG            D\nType your lyric line here\n\n[Chorus]\nC            G\nType your lyric line here\n"})};
@@ -912,7 +996,7 @@ let pm=null,psel=null,edMode="text";
 function toModel(text){const L=text.replace(/\r/g,"").split("\n"),m=[];
   for(let i=0;i<L.length;i++){const l=L[i];
     if(/^\s*\[.+\]\s*$/.test(l))m.push({t:"label",name:l.trim().slice(1,-1).trim(),raw:l});
-    else if(/^\s*(order|tempo|bpm|time)\s*:/i.test(l))m.push({t:"raw",raw:l});
+    else if(/^\s*(order|tempo|bpm|time|link)\s*:/i.test(l))m.push({t:"raw",raw:l});
     else if(!l.trim())m.push({t:"blank"});
     else if(isChordLine(l)){const cs=[...l.matchAll(/\S+/g)].map(x=>({col:x.index,chord:x[0]}));const n=L[i+1];
       if(n!==undefined&&n.trim()&&!isChordLine(n)&&!/^\s*\[/.test(n)&&!/^\s*order\s*:/i.test(n)){m.push({t:"pair",chords:cs,lyric:n.replace(/\s+$/,"")});i++}
@@ -1017,6 +1101,42 @@ $("secPick").onchange=()=>{const v=$("secPick").value;$("secPick").value="";if(!
   const at=before.length+ins.length;
   if(v==="*"){const st=before.length+lead.length+1;ta.setSelectionRange(st,st+name.length)}else ta.setSelectionRange(at,at);
 };
+
+/* ---- Capo and number chords (each phone chooses) ---- */
+$("capoSel").value=String(capo);
+$("capoSel").onchange=()=>{capo=+$("capoSel").value;store.set("ss.capo",capo);render(true);say(capo?`Capo ${capo}: chords show the shapes to play.`:"No capo.")};
+function applyNums(){$("numBtn").classList.toggle("on",numbers);$("numBtn").setAttribute("aria-pressed",numbers)}
+$("numBtn").onclick=()=>{numbers=!numbers;store.set("ss.nums",numbers);applyNums();render(true);say(numbers?"Showing number chords (1 = the key).":"Showing chord letters.")};
+applyNums();
+
+/* ---- Leader mode: one phone leads, the others follow (through the Apps Script) ---- */
+let liveMode="off",liveT=0,liveSendT=null,livePoll=null,lastLive="";
+function liveUI(){$("leadBtn").classList.toggle("on",liveMode==="lead");$("followBtn").classList.toggle("on",liveMode==="follow");
+  $("liveBar").hidden=liveMode==="off";requestAnimationFrame(()=>go(idx,true))}
+function sendLive(){if(liveMode!=="lead")return;clearTimeout(liveSendT);
+  liveSendT=setTimeout(()=>{const p=pages[idx];post({action:"live",live:{song:cur,sec:p?p.name:"",key:String(shift),by:"Leader"}}).catch(e=>{say("Leader update failed: "+e.message)})},250)}
+async function startLead(){if(!api()){say("Leader mode needs the shared song list.");return}
+  stopLive(true);liveMode="lead";$("liveTxt").textContent="You're leading. Everyone following sees your song and section.";liveUI();
+  try{const p=pages[idx];await post({action:"live",live:{song:cur,sec:p?p.name:"",key:String(shift),by:"Leader"}})}
+  catch(e){liveMode="off";liveUI();say("Can't lead: "+e.message)}}
+function applyLive(lv){
+  if(!lv){$("liveTxt").textContent="Following · waiting for the leader to start…";return}
+  $("liveTxt").textContent="Following the leader";
+  const sig=lv.song+"|"+lv.sec+"|"+lv.key;if(sig===lastLive)return;lastLive=sig;
+  if(!songs.some(x=>x.id===lv.song)){sync(true);return}
+  const sh=+lv.key||0;if(cur!==lv.song||shift!==sh){shift=sh;openSong(lv.song,false,true)}
+  const i=pages.findIndex(p=>p.name===lv.sec);if(i>=0&&i!==idx)go(i)}
+async function pollLive(){if(liveMode!=="follow"||document.visibilityState!=="visible")return;
+  try{const u=api();const r=await fetch(u+(u.includes("?")?"&":"?")+"action=live&t="+Date.now());const j=await r.json();if(j.ok)applyLive(j.live)}
+  catch(e){$("liveTxt").textContent="Following · connection lost, retrying…"}}
+function startFollow(){if(!api()){say("Following needs the shared song list.");return}
+  stopLive(true);liveMode="follow";lastLive="";$("liveTxt").textContent="Following · connecting…";liveUI();pollLive();livePoll=setInterval(pollLive,1500)}
+function stopLive(quiet){const was=liveMode;clearInterval(livePoll);livePoll=null;
+  if(was==="lead")post({action:"live",live:{stop:true}}).catch(()=>{});
+  liveMode="off";liveUI();if(!quiet&&was!=="off")say(was==="lead"?"Stopped leading.":"Stopped following.")}
+$("leadBtn").onclick=()=>liveMode==="lead"?stopLive():startLead();
+$("followBtn").onclick=()=>liveMode==="follow"?stopLive():startFollow();
+$("liveStop").onclick=()=>stopLive();
 
 /* ---- Click track (Web Audio, scheduled ahead for steady timing) ---- */
 let cBpm=72,cSig="4/4",cRun=false,cNext=0,cBeat=0,cTimer=null,cTaps=[],cVol=+(store.get("ss.cvol",80));
@@ -1330,7 +1450,7 @@ let setSaveT=null;
 const setPending=new Set();
 function saveSet(){store.set("ss.sched",schedule);const st=curSet();if(!api()||!st)return;setPending.add(st.id);clearTimeout(setSaveT);
   setSaveT=setTimeout(()=>{const ids=[...setPending];setPending.clear();
-    Promise.all(ids.map(id=>{const x=schedule.find(y=>y.id===id);return x?post({action:"saveSet",set:{id:x.id,date:x.date,name:x.name||"",ids:x.ids}}):null}))
+    Promise.all(ids.map(id=>{const x=schedule.find(y=>y.id===id);return x?post({action:"saveSet",set:{id:x.id,date:x.date,name:x.name||"",ids:x.ids,keys:x.keys||{}}}):null}))
       .then(()=>say("Set list updated for everyone.")).catch(e=>say("Set list not shared: "+e.message))},700)}
 function shStat(t){$("shStat").textContent=t;$("libStat").textContent=t}
 async function post(body){
@@ -1353,7 +1473,7 @@ async function sync(quiet){
       songs=j.songs.map(x=>({id:String(x.id),title:String(x.title||"Untitled"),artist:String(x.artist||""),key:String(x.key||""),text:String(x.text||"")}));
       if(Array.isArray(j.schedule)){
         const keep=activeSet;
-        schedule=j.schedule.map(x=>({id:String(x.id),date:String(x.date||""),name:String(x.name||""),ids:(Array.isArray(x.ids)?x.ids:[]).map(String)}));
+        schedule=j.schedule.map(x=>({id:String(x.id),date:String(x.date||""),name:String(x.name||""),ids:(Array.isArray(x.ids)?x.ids:[]).map(String),keys:(x.keys&&typeof x.keys==="object")?x.keys:{}}));
         if(!schedule.length&&Array.isArray(j.setlist)&&j.setlist.length){const ns={id:"set"+Date.now(),date:todayStr(),name:"Service",ids:j.setlist.map(String)};schedule=[ns];activeSet=ns.id;bindSet();saveSet()}
         store.set("ss.sched",schedule);
         if(keep&&schedule.some(x=>x.id===keep)){activeSet=keep;bindSet()}else pickDefaultSet();
@@ -1372,6 +1492,10 @@ $("shUp").onclick=()=>{store.set("ss.pass",$("shPass").value);shStat("Adding…"
   post({action:"saveMany",songs:STARTERS}).then(()=>sync(true)).then(drawLib).catch(e=>shStat(e.message))};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastSync>60000)sync(true)});
 
+/* offline: save the app on the phone (only on the real website, not in previews) */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.hostname)){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+shift=setKeyShift(cur);
 render();
 loadSongTempo();
 sync(true).then(()=>{if(!cRun)loadSongTempo()});
