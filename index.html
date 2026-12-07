@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GH Song Book</title>
+<title>Song Sheet</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVhYV1uUBuRiXBNMhhkY2GKcVYvSHFva13p59aPXyXHFR4eN2sBNKD2zyusJSSmo5kpTYppZFgmGxHz5rH//wDy2GNnYjqYlo9jKRqvp2M8PE1eSzGJdVOJiHmGeF6vjSKJhnWfqs2csdb/AADBp13///8/Pz88SGEA//9QPyJ/IUhff797gHt7gnh8gHV1kcWKkYqHj4LWsivEurDtu70AAAAmGQw3JhFQWWZQNg9pamd0dGxtZlUDNpn9/fkcEwo6M54GAAAAQHRSTlPz/vv/C/n+n//+//7////+/2D//wH/Dh8KCRpoqqRX/2YK/wH/AQQVAWj/CG28//9Gi/8a/wD///7/+vz7////wNY0iAAAAnNJREFUeNpNk4fSmzAQhE8SQmA6rn/v6T0REpKM3/+tsgI7k/PYM2Y/9m6ukF4i0frqURFZS6Tur7TeJfGZ1jTLb1rvlbNzUPyq5L5Th80FSPTbo7Op5dI570NwlpyUt11yBhK9v3OW+2J+GzmIXMhB7K7ODntuvaSUbNoe27YF53LGpLrZJAB2hycO14Ka7LksjzFayxjLmbzREfh4c0fQmyyrsuMSJASLCEVgrxjKgj5N2QKU6TiOUc/pi76i35JFfV2tp2n6XkZdCDETjPk9UtzmjGgNfwDRgkyMhfB3mj4TY/RawWA9A2QG6GLOEhw9UedB/qqq7XYLAPkHMwyDiVlG6/wPUi7WU4GIRTyLcYgRPQR65n6SChF4qKppDibOwCiK1gb/lci7ueCH7Vzl+A9IyzZFfwmDIRYTjs16O2XGXFIcyxaD8eTSNJXCDOM4sGpqUOLptADHFpIn4jzl8O1707OM+uGEj+nHogTAv2F9MMSmMQP2QJzELMPCCAAYfqpIeR6aP5KaWGIPAwQ6VaCnnnOn0KhAYVVzuc5QYpTxvumLsmyxNq6jhLijvK5r2WRsOBv04lNREk9Tl5BWjvOwWq3qwC5NGEWN/5I4KUwzCZZbwoMcgGFsNIbVq3qFDhYheaF3uvOOe7kQhsUfFMEkOe86fYDDB8WxsTJmOQOnYQxB8lTNO3l4eY+d5J7y1UqwVz5i1Iw8YQzXm3ntcWNxZJYHmbOcjyyXeN17uo7HtxxOohx5G/segKJ1Htc365fT011wKSfPsf9Oekeh0/8f72YDkxAC5lvgRjGhRG+Ws6fz+e/wQofzp6jGq92dhb/6sYHa7tHYyQAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Song Sheet">
 <meta name="application-name" content="Song Sheet">
+<meta name="theme-color" content="#f7f5f0" id="themeMeta">
+<script>try{var t=JSON.parse(localStorage.getItem("ss.theme")||'"auto"');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -17,8 +19,10 @@
    PICTURE: the current section itself, huge, chords riding over syllables.
    COLOUR and TYPE: stage-black / paper-white, one warm stage-light accent; section-colour tags. Atkinson Hyperlegible.
    LAYOUT: thin top bar, full-height pager, thumb-reach bottom controls. */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#0d0f14);--panel:light-dark(#ffffff,#171a22);--ink:light-dark(#15171c,#f2f0ea);--mute:light-dark(#5d6270,#9aa0ad);--line:light-dark(#dcd8ce,#2a2f3b);--chord:light-dark(#b4480b,#ffb35c);--accent:light-dark(#c2410c,#ff9a3c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f7f5f0;--panel:#ffffff;--ink:#15171c;--mute:#5d6270;--line:#dcd8ce;--chord:#b4480b;--accent:#c2410c;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d0f14;--panel:#171a22;--ink:#f2f0ea;--mute:#9aa0ad;--line:#2a2f3b;--chord:#ffb35c;--accent:#ff9a3c;--onacc:#1a1207}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0f14;--panel:#171a22;--ink:#f2f0ea;--mute:#9aa0ad;--line:#2a2f3b;--chord:#ffb35c;--accent:#ff9a3c;--onacc:#1a1207}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f5f0;--panel:#ffffff;--ink:#15171c;--mute:#5d6270;--line:#dcd8ce;--chord:#b4480b;--accent:#c2410c;--onacc:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
@@ -26,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 14px;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -47,6 +51,7 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
     <output id="key">Key</output>
     <button id="up" aria-label="Transpose up">+</button>
   </div>
+  <button id="clkBtn" aria-expanded="false" aria-controls="clk">Click</button>
   <button id="tunBtn">Tuner</button>
   <button id="addBtn">+ Add</button>
   <button id="libBtn">Songs</button>
@@ -54,6 +59,22 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 </header>
 
 <style>
+.top button{padding:0 10px;font-size:15px}
+.top .tp button{padding:0;min-width:40px}
+#clk button{padding:0 8px;min-width:40px}#clk .cr{gap:5px}#cSig{padding:0 2px;max-width:64px}
+#clk .cb{min-width:50px}#clk .cb output{font-size:26px}
+#clk{border-bottom:1px solid var(--line);padding:8px max(3vw,10px);display:grid;gap:8px;background:var(--panel)}
+#clk[hidden]{display:none}
+.cr,.cr2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cb{display:grid;justify-items:center;line-height:1;min-width:64px}
+.cb output{font-size:30px;font-weight:700}.cb span{font-size:11px;color:var(--mute)}
+#cSig,.fsel{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;padding:0 8px;color:var(--ink)}
+.beats{display:flex;gap:6px;flex:1 1 120px}
+.beats i{flex:1;max-width:34px;height:14px;border-radius:7px;background:var(--line);transition:background .05s}
+.beats i.a{background:var(--accent)}.beats i.b{background:var(--ink)}
+.cvol{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.cvol input{width:90px;accent-color:var(--accent)}
+#clkBtn.run{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+#clkBtn.run.pulse{filter:brightness(1.35)}
 .stage{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth}
 .pg{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(16px,3vw,40px) max(5vw,16px) 24px;position:relative}
 .tag{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:4px 12px 4px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
@@ -74,6 +95,22 @@ body.nochords .stage .sg,body.nochords .stage .wg{display:inline;white-space:pre
 body.nochords .stage .instr{display:block}
 .empty{color:var(--mute);font-size:16px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-top:6px;max-width:520px}
 </style>
+<section id="clk" hidden aria-label="Click track">
+  <div class="cr">
+    <button id="cDn" aria-label="Slower">−</button>
+    <div class="cb"><output id="cBpm">72</output><span>BPM</span></div>
+    <button id="cUp" aria-label="Faster">+</button>
+    <button id="cTap">Tap</button>
+    <select id="cSig" aria-label="Time signature"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>12/8</option></select>
+    <button id="cGo" class="on">Start</button>
+  </div>
+  <div class="cr2">
+    <div class="beats" id="cBeats" aria-hidden="true"></div>
+    <label class="cvol">Volume<input id="cVol" type="range" min="0" max="100" value="80"></label>
+    <button id="cSave">Save tempo to song</button>
+    <button id="cHide">Hide</button>
+  </div>
+</section>
 <main class="stage" id="stage" aria-live="polite"></main>
 
 <style>
@@ -115,6 +152,7 @@ body.nochords .stage .instr{display:block}
     <span class="sz"><button id="szDn" aria-label="Smaller text">A−</button><button id="szUp" aria-label="Bigger text" style="font-size:19px">A+</button></span>
     <button id="auto" title="Auto-advance every N seconds">Auto</button>
     <input id="secs" type="number" min="3" max="120" value="20" aria-label="Seconds per section">
+    <button id="thBtn" title="Light, dark, or follow the phone">Theme: Auto</button>
   </div>
   <div id="msg" role="status"></div>
 </footer>
@@ -141,7 +179,7 @@ body.nochords .stage .instr{display:block}
 .pw .c.sel{background:var(--accent);color:#fff;border-radius:4px;padding:0 3px}
 .pco{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pco button,.pcadd{min-height:40px;font-weight:700;color:var(--chord)}
-.pco button.on{background:var(--accent);color:#fff}
+.pco button.on{background:var(--accent);color:var(--onacc)}
 .pcadd{color:var(--mute);font-weight:400;font-size:14px;justify-self:start}
 #pal[hidden],#placeWrap[hidden],#textWrap[hidden]{display:none!important}
 #pal{position:sticky;bottom:calc(-1 * max(18px,env(safe-area-inset-bottom)));background:var(--panel);border-top:2px solid var(--accent);margin:0 -18px;padding:10px 18px max(12px,env(safe-area-inset-bottom));display:grid;gap:8px;box-shadow:0 -6px 16px rgb(0 0 0/.12)}
@@ -189,6 +227,8 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
       <label>Title<input id="fTitle"></label>
       <label>Artist<input id="fArtist"></label>
       <label>Original key<input id="fKey" placeholder="e.g. C#m"></label>
+      <label>Tempo (BPM)<input id="fBpm" type="number" inputmode="numeric" min="30" max="260" placeholder="e.g. 72"></label>
+      <label>Time<select id="fTime" class="fsel"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>12/8</option></select></label>
     </div>
     <div class="seg" id="edMode" role="tablist" aria-label="Editor">
       <button data-m="text">1 · Lyrics and sections</button>
@@ -557,12 +597,17 @@ function colorFor(name){const n=name.toLowerCase();
   if(n.includes("pre"))return"#14b8a6";if(n.includes("chorus")||n.includes("tag"))return"#f97316";
   if(n.includes("verse"))return"#3b82f6";if(n.includes("bridge"))return"#a855f7";return"#94a3b8"}
 
+function songMeta(text){const t=String(text||"");const b=t.match(/^\s*(?:tempo|bpm)\s*:\s*(\d{2,3})/im),ts=t.match(/^\s*time\s*:\s*(\d{1,2})\s*\/\s*(\d{1,2})/im);
+  return{bpm:b?Math.max(30,Math.min(260,+b[1])):0,time:ts?ts[1]+"/"+ts[2]:""}}
+function stripMeta(text){return String(text||"").replace(/^\s*(tempo|bpm|time)\s*:.*\n?/gim,"")}
+function withMeta(text,bpm,time){const head=[];if(+bpm)head.push("Tempo: "+(+bpm));if(time&&time!=="4/4")head.push("Time: "+time);return(head.length?head.join("\n")+"\n":"")+stripMeta(text).replace(/^\n+/,"")}
 function parse(text){
   const secs={},list=[];let order=null,s=null;
   for(const raw of text.replace(/\r/g,"").split("\n")){
     const m=raw.match(/^\s*\[(.+?)\]\s*$/);
     const o=raw.match(/^\s*order\s*:\s*(.+)$/i);
     if(o){order=o[1].split(",").map(x=>x.trim()).filter(Boolean);continue}
+    if(/^\s*(tempo|bpm|time)\s*:/i.test(raw))continue;
     if(m){s={name:m[1].trim(),lines:[]};secs[s.name.toLowerCase()]=s;list.push(s);continue}
     if(!s){if(raw.trim()){s={name:"Song",lines:[]};secs.song=s;list.push(s)}else continue}
     s.lines.push(raw.replace(/\s+$/,""));
@@ -638,7 +683,7 @@ function songListFor(){return setlist.includes(cur)?setlist.slice():[...songs].s
 function jumpSong(d){const L=songListFor(),i=L.indexOf(cur),t=L[i+d];
   if(!t){say(d>0?(setlist.includes(cur)?"That was the last song in the set list.":"That was the last song."):(setlist.includes(cur)?"This is the first song in the set list.":"This is the first song."));return false}
   openSong(t);return true}
-function openSong(id,atEnd){cur=id;shift=0;store.set("ss.cur",cur);render();if(atEnd)go(pages.length-1,true);say(`Now: ${song().title}`)}
+function openSong(id,atEnd){cur=id;shift=0;store.set("ss.cur",cur);render();loadSongTempo();if(atEnd)go(pages.length-1,true);say(`Now: ${song().title}`)}
 function step(d){
   if(d>0&&idx>=pages.length-1){const p=setPos();if(p>=0&&setlist[p+1]){openSong(setlist[p+1]);return}}
   if(d<0&&idx<=0){const p=setPos();if(p>0){openSong(setlist[p-1],true);return}}
@@ -662,6 +707,16 @@ let moreOpen=!!store.get("ss.more",false);
 function applyMore(){$("moreRow").hidden=!moreOpen;$("moreBtn").classList.toggle("on",moreOpen);$("moreBtn").setAttribute("aria-expanded",moreOpen);$("moreBtn").textContent=moreOpen?"Less":"More";requestAnimationFrame(()=>go(idx,true))}
 $("moreBtn").onclick=()=>{moreOpen=!moreOpen;store.set("ss.more",moreOpen);applyMore()};
 applyMore();
+/* ---- Light / dark theme: Auto follows the phone's setting ---- */
+let theme=store.get("ss.theme","auto");
+const darkNow=()=>theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+function applyTheme(){const r=document.documentElement;if(theme==="auto")delete r.dataset.theme;else r.dataset.theme=theme;
+  $("thBtn").textContent="Theme: "+({auto:"Auto",light:"Light",dark:"Dark"}[theme]);
+  $("themeMeta").setAttribute("content",darkNow()?"#0d0f14":"#f7f5f0")}
+$("thBtn").onclick=()=>{theme={auto:"light",light:"dark",dark:"auto"}[theme]||"auto";store.set("ss.theme",theme);applyTheme();
+  say(theme==="auto"?"Theme follows your phone's light/dark setting.":theme==="dark"?"Dark theme on.":"Light theme on.")};
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
+applyTheme();
 function setFs(v){fs=Math.max(18,Math.min(60,v));store.set("ss.fs",fs);render(true);say(`Text size ${fs}`);$("szDn").disabled=fs<=18;$("szUp").disabled=fs>=60}
 $("szDn").onclick=()=>setFs(fs-4);$("szUp").onclick=()=>setFs(fs+4);
 
@@ -757,7 +812,8 @@ $("mic").onclick=()=>{
   }catch(e){say("Couldn't start listening here. Auto, taps and a pedal still work.")}
 };
 
-function openEd(s){$("fTitle").value=s.title||"";$("fArtist").value=s.artist||"";$("fKey").value=s.key||"";$("fText").value=s.text||"";
+function openEd(s){$("fTitle").value=s.title||"";$("fArtist").value=s.artist||"";$("fKey").value=s.key||"";
+  {const m=songMeta(s.text);$("fBpm").value=m.bpm||"";$("fTime").value=m.time||"4/4"}$("fText").value=stripMeta(s.text||"").replace(/^\n+/,"");
   $("edDlg").dataset.id=s.id;$("edNote").textContent="";$("edDlg").classList.add("open");
   edMode="";pm=null;psel=null;const hasLyrics=toModel(s.text||"").some(x=>x.t==="pair"&&x.lyric.trim()&&!/^Type your lyric line here$/.test(x.lyric.trim()));
   setEdMode(hasLyrics?"place":"text");if(!hasLyrics)$("fText").focus()}
@@ -767,7 +823,7 @@ $("edSave").onclick=async()=>{
   if(!api()){$("edNote").textContent="Not connected to the shared song list, so this can't be saved. Ask your band admin for the link.";return}
   syncEditorText();
   const id=$("edDlg").dataset.id;
-  const s={id,title:$("fTitle").value.trim()||"Untitled",artist:$("fArtist").value.trim(),key:$("fKey").value.trim(),text:$("fText").value};
+  const s={id,title:$("fTitle").value.trim()||"Untitled",artist:$("fArtist").value.trim(),key:$("fKey").value.trim(),text:withMeta($("fText").value,$("fBpm").value,$("fTime").value)};
   $("edSave").disabled=true;$("edNote").textContent="Saving to the shared song list…";
   try{await post({action:"save",song:s});
     const i=songs.findIndex(x=>x.id===id);if(i>=0)songs[i]=s;else songs.push(s);cacheSongs();
@@ -851,7 +907,7 @@ let pm=null,psel=null,edMode="text";
 function toModel(text){const L=text.replace(/\r/g,"").split("\n"),m=[];
   for(let i=0;i<L.length;i++){const l=L[i];
     if(/^\s*\[.+\]\s*$/.test(l))m.push({t:"label",name:l.trim().slice(1,-1).trim(),raw:l});
-    else if(/^\s*order\s*:/i.test(l))m.push({t:"raw",raw:l});
+    else if(/^\s*(order|tempo|bpm|time)\s*:/i.test(l))m.push({t:"raw",raw:l});
     else if(!l.trim())m.push({t:"blank"});
     else if(isChordLine(l)){const cs=[...l.matchAll(/\S+/g)].map(x=>({col:x.index,chord:x[0]}));const n=L[i+1];
       if(n!==undefined&&n.trim()&&!isChordLine(n)&&!/^\s*\[/.test(n)&&!/^\s*order\s*:/i.test(n)){m.push({t:"pair",chords:cs,lyric:n.replace(/\s+$/,"")});i++}
@@ -956,6 +1012,44 @@ $("secPick").onchange=()=>{const v=$("secPick").value;$("secPick").value="";if(!
   const at=before.length+ins.length;
   if(v==="*"){const st=before.length+lead.length+1;ta.setSelectionRange(st,st+name.length)}else ta.setSelectionRange(at,at);
 };
+
+/* ---- Click track (Web Audio, scheduled ahead for steady timing) ---- */
+let cBpm=72,cSig="4/4",cRun=false,cNext=0,cBeat=0,cTimer=null,cTaps=[],cVol=+(store.get("ss.cvol",80));
+const sigBeats=s=>({"4/4":4,"3/4":3,"6/8":6,"2/4":2,"12/8":12}[s]||4);
+const sigAccent=(s,b)=>b===0?2:((s==="6/8"&&b===3)||(s==="12/8"&&b%3===0))?1:0; // 2 = bar accent, 1 = group accent
+function drawBeats(){const n=sigBeats(cSig);$("cBeats").innerHTML=Array.from({length:n},()=>"<i></i>").join("")}
+function showClick(){$("cBpm").textContent=cBpm;$("cSig").value=cSig;drawBeats();
+  const m=songMeta(song().text);$("cSave").hidden=!!(m.bpm===cBpm&&(m.time||"4/4")===cSig);
+  $("clkBtn").textContent=cRun?`♩ ${cBpm}`:"Click";$("clkBtn").classList.toggle("run",cRun);$("cGo").textContent=cRun?"Stop":"Start";$("cGo").classList.toggle("on",!cRun)}
+function blip(t,acc){const c=ctx();if(!c)return;const o=c.createOscillator(),g=c.createGain();
+  o.frequency.value=acc===2?1600:acc===1?1250:1000;o.type="square";
+  const v=(cVol/100)*(acc===2?0.5:0.32);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,0.0002),t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+0.06)}
+function flash(beat,at){const c=ctx();const ms=Math.max(0,(at-c.currentTime)*1000);
+  setTimeout(()=>{if(!cRun)return;const dots=$("cBeats").children;for(let k=0;k<dots.length;k++)dots[k].className=k===beat?(beat===0?"a":"b"):"";
+    $("clkBtn").classList.add("pulse");setTimeout(()=>$("clkBtn").classList.remove("pulse"),90)},ms)}
+function clickLoop(){const c=ctx();const spb=60/cBpm; // BPM = clicks per minute (in 6/8 and 12/8 each click is an eighth note)
+  while(cNext<c.currentTime+0.12){blip(cNext,sigAccent(cSig,cBeat));flash(cBeat,cNext);cNext+=spb;cBeat=(cBeat+1)%sigBeats(cSig)}}
+function clickStart(){const c=ctx();if(!c){say("This browser can't play the click.");return}cRun=true;cBeat=0;cNext=c.currentTime+0.08;clickLoop();cTimer=setInterval(clickLoop,25);showClick()}
+function clickStop(){cRun=false;clearInterval(cTimer);cTimer=null;[...$("cBeats").children].forEach(d=>d.className="");showClick()}
+function setBpm(v){cBpm=Math.max(30,Math.min(260,Math.round(v)));showClick()}
+function loadSongTempo(){const m=songMeta(song().text);if(m.bpm){cBpm=m.bpm;cSig=m.time||"4/4";if(cRun){cBeat=0}}showClick()}
+$("clkBtn").onclick=()=>{const h=$("clk").hidden;$("clk").hidden=!h;$("clkBtn").setAttribute("aria-expanded",h);showClick();requestAnimationFrame(()=>go(idx,true))};
+$("cHide").onclick=()=>{$("clk").hidden=true;$("clkBtn").setAttribute("aria-expanded",false);requestAnimationFrame(()=>go(idx,true));if(cRun)say("Click keeps playing. Tap ♩ in the header to change or stop it.")};
+$("cGo").onclick=()=>{cRun?clickStop():clickStart()};
+$("cUp").onclick=()=>setBpm(cBpm+1);$("cDn").onclick=()=>setBpm(cBpm-1);
+for(const [id,d] of [["cUp",1],["cDn",-1]]){let t=null,r=null;const el=$(id);
+  el.addEventListener("pointerdown",()=>{t=setTimeout(()=>{r=setInterval(()=>setBpm(cBpm+d*2),90)},450)});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>{clearTimeout(t);clearInterval(r)}))}
+$("cTap").onclick=()=>{const n=performance.now();cTaps=cTaps.filter(x=>n-x<2500);cTaps.push(n);
+  if(cTaps.length>=2){const gaps=cTaps.slice(1).map((x,i)=>x-cTaps[i]);setBpm(60000/(gaps.reduce((a,b)=>a+b,0)/gaps.length))}
+  else say("Keep tapping on the beat…")};
+$("cSig").onchange=()=>{cSig=$("cSig").value;cBeat=0;showClick()};
+$("cVol").value=cVol;$("cVol").oninput=()=>{cVol=+$("cVol").value;store.set("ss.cvol",cVol)};
+$("cSave").onclick=async()=>{const sg=song();if(!api()){say("Not connected to the shared song list.");return}
+  const ns={...sg,text:withMeta(sg.text,cBpm,cSig)};$("cSave").disabled=true;
+  try{await post({action:"save",song:ns});const i=songs.findIndex(x=>x.id===sg.id);songs[i]=ns;cacheSongs();say(`Saved ${cBpm} BPM, ${cSig} to “${sg.title}”.`);showClick()}
+  catch(e){say("Tempo not saved. "+e.message)}finally{$("cSave").disabled=false}};
 
 /* ---- Chord chart ---- */
 const X="x";
@@ -1274,7 +1368,8 @@ $("shUp").onclick=()=>{store.set("ss.pass",$("shPass").value);shStat("Adding…"
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastSync>60000)sync(true)});
 
 render();
-sync(true);
+loadSongTempo();
+sync(true).then(()=>{if(!cRun)loadSongTempo()});
 }
 </script>
 </body>
