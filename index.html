@@ -38,8 +38,8 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 
 <style>
 .top{display:flex;align-items:center;gap:8px;padding:8px max(3vw,10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.ttl{flex:1 1 180px}
-.ttl b{display:block;font-size:19px;line-height:1.15}
+.ttl{flex:1 1 110px}
+.ttl b{display:block;font-size:17px;line-height:1.15}
 .ttl span{color:var(--mute);font-size:14px}
 .tp{display:flex;align-items:center;gap:4px}
 .tp output{min-width:62px;text-align:center;font-weight:700}
@@ -51,6 +51,7 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
     <output id="key">Key</output>
     <button id="up" aria-label="Transpose up">+</button>
   </div>
+  <button id="thBtn" class="thb" aria-label="Theme: Auto" title="Theme: Auto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g id="thIco"></g></svg><small id="thLab">Auto</small></button>
   <button id="clkBtn" aria-expanded="false" aria-controls="clk">Click</button>
   <button id="tunBtn">Tuner</button>
   <button id="addBtn">+ Add</button>
@@ -60,6 +61,8 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 
 <style>
 .top button{padding:0 10px;font-size:15px}
+.top .thb{display:grid;justify-items:center;align-content:center;gap:0;padding:0 6px;min-width:46px;line-height:1}
+.thb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.thb small{font-size:10px;color:var(--mute)}
 .top .tp button{padding:0;min-width:40px}
 #clk button{padding:0 8px;min-width:40px}#clk .cr{gap:5px}#cSig{padding:0 2px;max-width:64px}
 #clk .cb{min-width:50px}#clk .cb output{font-size:26px}
@@ -152,7 +155,6 @@ body.nochords .stage .instr{display:block}
     <span class="sz"><button id="szDn" aria-label="Smaller text">A−</button><button id="szUp" aria-label="Bigger text" style="font-size:19px">A+</button></span>
     <button id="auto" title="Auto-advance every N seconds">Auto</button>
     <input id="secs" type="number" min="3" max="120" value="20" aria-label="Seconds per section">
-    <button id="thBtn" title="Light, dark, or follow the phone">Theme: Auto</button>
   </div>
   <div id="msg" role="status"></div>
 </footer>
@@ -711,7 +713,10 @@ applyMore();
 let theme=store.get("ss.theme","auto");
 const darkNow=()=>theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
 function applyTheme(){const r=document.documentElement;if(theme==="auto")delete r.dataset.theme;else r.dataset.theme=theme;
-  $("thBtn").textContent="Theme: "+({auto:"Auto",light:"Light",dark:"Dark"}[theme]);
+  const lab={auto:"Auto",light:"Light",dark:"Dark"}[theme];$("thLab").textContent=lab;$("thBtn").setAttribute("aria-label","Theme: "+lab+". Tap to change.");$("thBtn").title="Theme: "+lab;
+  $("thIco").innerHTML=theme==="light"?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'
+    :theme==="dark"?'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+    :'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>';
   $("themeMeta").setAttribute("content",darkNow()?"#0d0f14":"#f7f5f0")}
 $("thBtn").onclick=()=>{theme={auto:"light",light:"dark",dark:"auto"}[theme]||"auto";store.set("ss.theme",theme);applyTheme();
   say(theme==="auto"?"Theme follows your phone's light/dark setting.":theme==="dark"?"Dark theme on.":"Light theme on.")};
