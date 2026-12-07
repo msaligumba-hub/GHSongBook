@@ -1,5 +1,5 @@
 /**
- * Song Sheet – shared song list, schedule, sign-in and personal versions
+ * GH Song Book – shared song list, schedule, sign-in and personal versions
  *
  * Tabs this script creates in the Sheet:
  *   Songs     – the band's charts (one row per song)
@@ -12,7 +12,8 @@
  * 2. Project Settings (gear) → Script properties → PASSCODE = a setup word only you know.
  *    It's only used to create the first Admin account.
  * 3. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the /exec address.
- * 4. Open the Song Sheet, tap "First-time setup", enter the setup word, your name and a PIN.
+ * 4. Open the GH Song Book, tap "First-time setup", enter the setup word, your name and a PIN.
+ * 5. Invite the band: Songs → Band settings → Members → Invite someone. Each link works once, for 7 days.
  *
  * Updating this script later: Deploy → Manage deployments → pencil → Version: New version → Deploy.
  * (Keeps the same /exec address.)
@@ -31,6 +32,7 @@ const PERSONAL = 'Personal';
 const ROLES = ['Admin', 'Leader', 'Musician'];
 const SESSION_DAYS = 90;          // a phone stays signed in this long
 const MAX_TRIES = 5;              // wrong PINs before a 10-minute lock
+const INVITE_DAYS = 7;            // invite links stop working after this
 
 /* ---------------- sheets ---------------- */
 
@@ -170,6 +172,40 @@ function signIn_(body) {
   return { ok: true, token: newSession_(m), me: { name: m.name, role: m.role } };
 }
 
+/* ---------------- invites ---------------- */
+
+function readInvite_(code) {
+  if (!/^[a-f0-9]{24}$/.test(String(code || ''))) return null;
+  const props = PropertiesService.getScriptProperties();
+  const raw = props.getProperty('inv_' + code);
+  if (!raw) return null;
+  let v; try { v = JSON.parse(raw); } catch (e) { return null; }
+  if (!v || v.exp < Date.now()) { props.deleteProperty('inv_' + code); return null; }
+  return v;
+}
+function listInvites_() {
+  const all = PropertiesService.getScriptProperties().getProperties(), out = [];
+  Object.keys(all).forEach(k => {
+    if (k.indexOf('inv_') !== 0) return;
+    try { const v = JSON.parse(all[k]); if (v.exp > Date.now()) out.push({ code: k.slice(4), role: v.role, name: v.name || '', exp: v.exp }); } catch (e) {}
+  });
+  return out.sort((a, b) => a.exp - b.exp);
+}
+function signUp_(body) {
+  const code = String(body.code || '');
+  const inv = readInvite_(code);
+  if (!inv) return { ok: false, error: 'This invite link has expired or was already used. Ask your band admin for a new one.' };
+  const name = String(body.name || '').trim().slice(0, 40), pin = String(body.pin || '');
+  if (!name) return { ok: false, error: 'Enter your name.' };
+  if (!validPin_(pin)) return { ok: false, error: 'Choose a PIN of 4 to 6 digits.' };
+  if (findMember_(name)) return { ok: false, error: 'Someone in the band already uses that name. Add your surname or a nickname.' };
+  const salt = Utilities.getUuid();
+  membersSheet_().appendRow([name, inv.role, hash_(pin, salt), salt, true, '']);
+  PropertiesService.getScriptProperties().deleteProperty('inv_' + code); // each link works once
+  const m = findMember_(name);
+  return { ok: true, token: newSession_(m), me: { name: m.name, role: m.role } };
+}
+
 /* ---------------- reading ---------------- */
 
 function readLive_() {
@@ -180,6 +216,10 @@ function readLive_() {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'hello') return json_({ ok: true, needsSetup: membersCount_() === 0 }); // used by the sign-in screen
+  if (p.action === 'invite') {                                                             // used by the join screen
+    const inv = readInvite_(p.code);
+    return json_(inv ? { ok: true, role: inv.role, name: inv.name || '', exp: inv.exp } : { ok: false, error: 'This invite link has expired or was already used. Ask your band admin for a new one.' });
+  }
   const u = who_(p.token);
   if (!u) return json_({ ok: false, error: 'signin', needsSetup: membersCount_() === 0 });
   if (p.action === 'live') return json_({ ok: true, live: readLive_() });
@@ -192,6 +232,7 @@ function doGet(e) {
   if (isAdmin_(u)) out.members = rows_(membersSheet_(), 6).filter(r => String(r[0]).trim())
     .map(r => ({ name: String(r[0]), role: String(r[1]), active: r[4] !== false && String(r[4]).toLowerCase() !== 'false',
                  last: r[5] instanceof Date ? Utilities.formatDate(r[5], Session.getScriptTimeZone(), 'yyyy-MM-dd') : '' }));
+  if (isAdmin_(u)) out.invites = listInvites_();
   return json_(out);
 }
 
@@ -202,6 +243,10 @@ function doPost(e) {
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad request' }); }
 
   if (body.action === 'signin') return json_(signIn_(body));
+  if (body.action === 'signup') {
+    const lk = LockService.getScriptLock(); lk.waitLock(15000);
+    try { return json_(signUp_(body)); } finally { lk.releaseLock(); }
+  }
 
   const u = who_(body.token);
   if (!u) return json_({ ok: false, error: 'signin' });
@@ -210,6 +255,17 @@ function doPost(e) {
     PropertiesService.getScriptProperties().deleteProperty('tok_' + body.token);
     CacheService.getScriptCache().remove('who_' + body.token);
     return json_({ ok: true });
+  }
+
+  if (body.action === 'createInvite' || body.action === 'cancelInvite') {
+    if (!isAdmin_(u)) return json_({ ok: false, error: 'Only an Admin can invite people.' });
+    const props = PropertiesService.getScriptProperties();
+    if (body.action === 'cancelInvite') { if (/^[a-f0-9]{24}$/.test(String(body.code || ''))) props.deleteProperty('inv_' + body.code); return json_({ ok: true }); }
+    const role = ROLES.indexOf(body.role) >= 0 ? body.role : 'Musician';
+    const code = Utilities.getUuid().replace(/-/g, '').slice(0, 24);
+    const exp = Date.now() + INVITE_DAYS * 864e5;
+    props.setProperty('inv_' + code, JSON.stringify({ role: role, name: String(body.name || '').trim().slice(0, 40), exp: exp, by: u.name }));
+    return json_({ ok: true, code: code, role: role, exp: exp });
   }
 
   if (body.action === 'live') {

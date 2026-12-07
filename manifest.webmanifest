@@ -1,7 +1,7 @@
 {
-  "name": "Song Sheet",
-  "short_name": "Song Sheet",
-  "description": "Lyrics, chords and set lists for the Greater Heights worship band",
+  "name": "GH Song Book",
+  "short_name": "GH Song Book",
+  "description": "Lyrics, chords and set lists for the Greater Heights Christian Worship Center band",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

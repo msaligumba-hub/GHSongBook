@@ -1,8 +1,8 @@
-/* Song Sheet offline support.
+/* GH Song Book offline support.
    The app page is fetched fresh when there's internet (so updates arrive right away)
    and served from the phone's saved copy when there isn't.
    Songs and set lists are saved separately by the page itself. */
-const CACHE = 'songsheet-v1';
+const CACHE = 'songsheet-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

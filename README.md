@@ -1,6 +1,6 @@
-# Song Sheet
+# GH Song Book
 
-Lyrics-and-chords song sheet for our worship band. One page per song section, chords over the lyrics, set lists by date, a tuner, and chord charts for guitar, piano and bass.
+Lyrics-and-chords song book for the Greater Heights Christian Worship Center worship band. One page per song section, chords over the lyrics, set lists by date, a tuner, and chord charts for guitar, piano and bass.
 
 ## Files
 
@@ -19,6 +19,7 @@ Songs one section per page, Listen (follows the singer) and voice commands, set 
 - Everyone signs in with their **name and a 4–6 digit PIN**. Phones stay signed in for 90 days.
 - **Roles:** Admin (everything, plus members), Leader (edit band songs and set lists, lead), Musician (view, follow, own versions).
 - **My version:** anyone can save their own copy of a song's chords. Only they see it; the band chart doesn't change.
+- **Invite links:** an Admin creates a one-time link for a chosen role (Songs → Band settings → Members → Invite someone). The person opens it, enters their name and chooses their PIN. Links expire after 7 days and can be cancelled.
 - **First-time setup:** the `PASSCODE` script property is the setup word that creates the first Admin.
 - PINs are stored scrambled in the Members tab. Five wrong PINs lock that name for 10 minutes.
 - The login screen shows a daily encouraging verse (King James Version, public domain). Signed-in members see it once a day when they open the app.
