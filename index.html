@@ -99,12 +99,12 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 </div>
 
 <style>
-.top{display:flex;align-items:center;gap:8px;padding:8px max(3vw,10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.ttl{flex:1 1 110px}
+.top{display:flex;align-items:center;gap:6px;padding:8px max(3vw,10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ttl{flex:1 1 88px}
 .ttl b{display:block;font-size:17px;line-height:1.15}
 .ttl span{color:var(--mute);font-size:14px}
 .tp{display:flex;align-items:center;gap:4px}
-.tp output{min-width:62px;text-align:center;font-weight:700}
+.tp output{min-width:48px;text-align:center;font-weight:700}
 </style>
 <header class="top">
   <div class="ttl"><b id="tTitle">Song</b><span id="tSub"></span><button id="verBtn" class="ver" hidden></button></div>
@@ -114,6 +114,12 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
     <button id="up" aria-label="Transpose up">+</button>
   </div>
   <button id="thBtn" class="thb" aria-label="Theme: Auto" title="Theme: Auto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g id="thIco"></g></svg><small id="thLab">Auto</small></button>
+  <button id="accBtn" class="acc" aria-haspopup="true" aria-expanded="false" aria-controls="accMenu" hidden></button>
+  <div id="accMenu" role="menu" hidden>
+    <p id="accWho"></p>
+    <button id="accMembers" role="menuitem" hidden>Members and invites</button>
+    <button id="accOut" role="menuitem" class="danger">Sign out</button>
+  </div>
   <button id="clkBtn" aria-expanded="false" aria-controls="clk">Click</button>
   <button id="tunBtn">Tuner</button>
   <button id="addBtn">+ Add</button>
@@ -123,6 +129,13 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 
 <style>
 .top button{padding:0 10px;font-size:15px}
+.top .acc{min-width:38px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-weight:700;font-size:16px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.top{position:relative}
+@media(max-width:380px){.thb small{display:none}.top .thb{min-width:38px;padding:0}.ttl b{font-size:15px}.tp button{min-width:36px!important}.tp output{min-width:42px}}
+#accMenu{position:absolute;right:max(3vw,10px);top:56px;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.22);padding:10px;display:grid;gap:6px;min-width:220px}
+#accMenu p{margin:2px 4px 4px;font-size:14px;color:var(--mute)}#accMenu p b{display:block;color:var(--ink);font-size:16px}
+#accMenu button{justify-content:flex-start;text-align:left;width:100%}
+#accMenu .danger{color:#c0392b;border-color:color-mix(in srgb,#c0392b 40%,var(--line))}
 .top .thb{display:grid;justify-items:center;align-content:center;gap:0;padding:0 6px;min-width:46px;line-height:1}
 .ver{display:inline-flex;align-items:center;min-height:30px!important;margin-top:4px;padding:0 10px!important;font-size:13px!important;font-weight:700;border-radius:99px;border-color:var(--accent);color:var(--accent)}
 .ver.mine{background:var(--accent);color:var(--onacc)}
@@ -1656,6 +1669,11 @@ $("lForm").addEventListener("submit",async e=>{e.preventDefault();
     $("login").hidden=true;applyRole();say(`Welcome, ${ME.name}.`);await sync(true);drawLib();
   }catch(err){$("lMsg").textContent="Couldn't reach the band's song list. Check your internet."}
   finally{$("lGo").disabled=false}});
+function accClose(){$("accMenu").hidden=true;$("accBtn").setAttribute("aria-expanded",false);$("accOut").dataset.sure="";$("accOut").textContent="Sign out"}
+$("accBtn").onclick=e=>{e.stopPropagation();const open=$("accMenu").hidden;accClose();if(open){$("accMenu").hidden=false;$("accBtn").setAttribute("aria-expanded",true)}};
+document.addEventListener("click",e=>{if(!$("accMenu").hidden&&!e.target.closest("#accMenu,#accBtn"))accClose()});
+$("accOut").onclick=()=>{if($("accOut").dataset.sure!=="1"){$("accOut").dataset.sure="1";$("accOut").textContent="Tap again to sign out";return}accClose();$("signOut").click()};
+$("accMembers").onclick=()=>{accClose();$("libBtn").click();$("memBox").open=true;setTimeout(()=>$("memBox").scrollIntoView({block:"start"}),50)};
 $("signOut").onclick=async()=>{try{await post({action:"signout"})}catch(e){}
   TOKEN="";ME=null;store.set("ss.tok","");store.set("ss.me",null);personal={};store.set("ss.mine",{});$("libDlg").classList.remove("open");showLogin()};
 // a once-a-day verse card for people who are already signed in
@@ -1664,6 +1682,9 @@ function maybeVerseCard(){if(!TOKEN||!$("login").hidden||store.get("ss.verseDay"
 $("vdGo").onclick=()=>{$("verseDay").hidden=true};
 
 function applyRole(){const ed=canEdit(),ad=isAdmin();
+  $("accBtn").hidden=!ME;if(ME){$("accBtn").textContent=(ME.name||"?").trim().charAt(0).toUpperCase();$("accBtn").setAttribute("aria-label",`Account: ${ME.name}. Tap to sign out`);
+    $("accWho").innerHTML="";const b=document.createElement("b");b.textContent=ME.name;$("accWho").append("Signed in as",b,`${ME.role}`)}
+  $("accMembers").hidden=!ad;
   $("addBtn").hidden=!ed;$("leadBtn").hidden=!ed;$("libNew").hidden=!ed;if(!ed)$("libAdd").hidden=true;$("cSave").classList.toggle("noedit",!ed);
   $("editBtn").textContent=ed?"Edit":"My version";
   ["setNew","setEdit","setClear"].forEach(id=>{$(id).hidden=!ed});
