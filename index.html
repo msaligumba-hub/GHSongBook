@@ -117,21 +117,23 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
   <button id="accBtn" class="acc" aria-haspopup="true" aria-expanded="false" aria-controls="accMenu" hidden></button>
   <div id="accMenu" role="menu" hidden>
     <p id="accWho"></p>
+    <button id="accSettings" role="menuitem">Settings</button>
     <button id="accMembers" role="menuitem" hidden>Members and invites</button>
     <button id="accOut" role="menuitem" class="danger">Sign out</button>
   </div>
-  <button id="clkBtn" aria-expanded="false" aria-controls="clk">Click</button>
-  <button id="tunBtn">Tuner</button>
-  <button id="addBtn">+ Add</button>
   <button id="libBtn">Songs</button>
   <button id="editBtn">Edit</button>
+  <button id="clkBtn" aria-expanded="false" aria-controls="clk">Click</button>
+  <button id="tunBtn">Tuner</button>
+  <button id="setBtn">Settings</button>
+  <button id="addBtn" hidden>+ Add</button>
 </header>
 
 <style>
 .top button{padding:0 10px;font-size:15px}
 .top .acc{min-width:38px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-weight:700;font-size:16px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .top{position:relative}
-@media(max-width:380px){.thb small{display:none}.top .thb{min-width:38px;padding:0}.ttl b{font-size:15px}.tp button{min-width:36px!important}.tp output{min-width:42px}}
+@media(max-width:380px){.top>button:not(.thb):not(.acc){padding:0 8px;font-size:14px}.thb small{display:none}.top .thb{min-width:38px;padding:0}.ttl b{font-size:15px}.tp button{min-width:36px!important}.tp output{min-width:42px}}
 #accMenu{position:absolute;right:max(3vw,10px);top:56px;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.22);padding:10px;display:grid;gap:6px;min-width:220px}
 #accMenu p{margin:2px 4px 4px;font-size:14px;color:var(--mute)}#accMenu p b{display:block;color:var(--ink);font-size:16px}
 #accMenu button{justify-content:flex-start;text-align:left;width:100%}
@@ -311,6 +313,9 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 .minetag{align-self:center;font-size:12px;font-weight:700;color:var(--accent);padding:0 6px}
 .skey{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);font-weight:700;font-size:14px;padding:0 6px;justify-self:start}
 .lib .num{display:grid;place-items:center;min-width:34px;font-weight:700;color:var(--accent);font-size:18px}
+.sset{display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}.sset h3{margin:0;font-size:17px}
+#thSeg button{flex:1 1 80px}
+#setDlg details>summary{font-size:17px}
 .memrow{display:grid!important;grid-template-columns:1fr auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
 .memrow b small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .memrow .mctl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
@@ -505,6 +510,63 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
     <div class="acts"><button id="chClose" class="on">Done</button></div>
   </div>
 </div>
+<div class="dlg" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="card">
+    <div class="topbar"><h2 id="setH">Settings</h2><button id="setDone" class="on">Done</button></div>
+    <section class="sset">
+      <h3>Account</h3>
+      <p class="help" id="meLine"></p>
+      <div class="acts"><button id="signOut">Sign out</button></div>
+    </section>
+    <section class="sset">
+      <h3>Appearance (this phone)</h3>
+      <div class="seg" id="thSeg" role="radiogroup" aria-label="Theme">
+        <button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button>
+      </div>
+      <p class="help">Auto follows your phone's light or dark setting.</p>
+    </section>
+    <details id="shBox" open>
+      <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Band connection</summary>
+      <div style="display:grid;gap:10px;padding-top:6px">
+        <label id="shUrlL">Shared list address<input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></label>
+
+        <p class="help" id="shStat"></p>
+        <div class="acts">
+          <button id="shUp" hidden>Add the starter songs</button>
+          <button id="shSync" class="on">Refresh</button>
+        </div>
+      </div>
+    </details>
+    <details id="memBox" hidden open>
+      <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Members and invites</summary>
+      <div style="display:grid;gap:10px;padding-top:6px">
+        <p class="help">Admins manage members. Leaders edit band songs and set lists and can lead. Musicians view, follow and keep their own versions.</p>
+        <ul class="lib" id="memList"></ul>
+        <div class="memadd">
+          <input id="mName" placeholder="Name" autocomplete="off">
+          <select id="mRole" class="fsel"><option>Musician</option><option>Leader</option><option>Admin</option></select>
+          <input id="mPin" placeholder="PIN" inputmode="numeric" maxlength="6" autocomplete="off">
+          <button id="mAdd" class="on">Add</button>
+        </div>
+        <p class="help" id="memMsg"></p>
+        <div class="invbox">
+          <b>Invite someone</b>
+          <p class="help">Choose their role, then send them the link. They pick their own PIN. Each link works once and expires in 7 days.</p>
+          <div class="memadd">
+            <select id="iRole" class="fsel" aria-label="Role for the invite"><option>Musician</option><option>Leader</option><option>Admin</option></select>
+            <input id="iName" placeholder="Their name (optional)" autocomplete="off">
+            <button id="iMake" class="on">Create invite link</button>
+          </div>
+          <div id="iOut" hidden>
+            <input id="iLink" readonly aria-label="Invite link">
+            <div class="memadd"><button id="iCopy" class="on">Copy link</button><button id="iShare">Share…</button></div>
+          </div>
+          <ul class="lib" id="invList"></ul>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
 <div class="dlg" id="libDlg" role="dialog" aria-modal="true" aria-labelledby="libH">
   <div class="card">
     <h2 id="libH">Songs</h2>
@@ -534,50 +596,8 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
     <p class="help" id="libHint"></p>
     <ul class="lib" id="libList"></ul>
     <div class="acts" id="setActs" hidden><button id="setPrint" class="on">Print / save PDF</button><button id="setClear">Remove all songs from this date</button></div>
-    <details id="shBox">
-      <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Band settings</summary>
-      <div style="display:grid;gap:10px;padding-top:6px">
-        <p class="help" id="meLine"></p>
-        <label id="shUrlL">Shared list address<input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></label>
-
-        <p class="help" id="shStat"></p>
-        <div class="acts">
-          <button id="shUp" hidden>Add the starter songs</button>
-          <button id="shSync" class="on">Refresh</button>
-          <button id="signOut">Sign out</button>
-        </div>
-      </div>
-    </details>
-    <details id="memBox" hidden>
-      <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Members</summary>
-      <div style="display:grid;gap:10px;padding-top:6px">
-        <p class="help">Admins manage members. Leaders edit band songs and set lists and can lead. Musicians view, follow and keep their own versions.</p>
-        <ul class="lib" id="memList"></ul>
-        <div class="memadd">
-          <input id="mName" placeholder="Name" autocomplete="off">
-          <select id="mRole" class="fsel"><option>Musician</option><option>Leader</option><option>Admin</option></select>
-          <input id="mPin" placeholder="PIN" inputmode="numeric" maxlength="6" autocomplete="off">
-          <button id="mAdd" class="on">Add</button>
-        </div>
-        <p class="help" id="memMsg"></p>
-        <div class="invbox">
-          <b>Invite someone</b>
-          <p class="help">Choose their role, then send them the link. They pick their own PIN. Each link works once and expires in 7 days.</p>
-          <div class="memadd">
-            <select id="iRole" class="fsel" aria-label="Role for the invite"><option>Musician</option><option>Leader</option><option>Admin</option></select>
-            <input id="iName" placeholder="Their name (optional)" autocomplete="off">
-            <button id="iMake" class="on">Create invite link</button>
-          </div>
-          <div id="iOut" hidden>
-            <input id="iLink" readonly aria-label="Invite link">
-            <div class="memadd"><button id="iCopy" class="on">Copy link</button><button id="iShare">Share…</button></div>
-          </div>
-          <ul class="lib" id="invList"></ul>
-        </div>
-      </div>
-    </details>
     <p class="help" id="libStat"></p>
-    <div class="acts"><button id="libRef">Refresh</button><button id="libNew">Type it myself</button><button id="libAdd">Add song with chords</button><button id="libClose" class="on">Done</button></div>
+    <div class="acts"><button id="libRef">Refresh</button><button id="libNew" class="on">+ Add song</button><button id="libAdd">Add song with chords</button><button id="libClose" class="on">Done</button></div>
   </div>
 </div>
 
@@ -887,6 +907,7 @@ function applyTheme(){const r=document.documentElement;if(theme==="auto")delete 
     :theme==="dark"?'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
     :'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>';
   $("themeMeta").setAttribute("content",darkNow()?"#0d0f14":"#f7f5f0")}
+$("thBtn").addEventListener("click",()=>setTimeout(()=>{if(typeof drawThSeg==="function")drawThSeg()}));
 $("thBtn").onclick=()=>{theme={auto:"light",light:"dark",dark:"auto"}[theme]||"auto";store.set("ss.theme",theme);applyTheme();
   say(theme==="auto"?"Theme follows your phone's light/dark setting.":theme==="dark"?"Dark theme on.":"Light theme on.")};
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
@@ -1669,23 +1690,29 @@ $("lForm").addEventListener("submit",async e=>{e.preventDefault();
     $("login").hidden=true;applyRole();say(`Welcome, ${ME.name}.`);await sync(true);drawLib();
   }catch(err){$("lMsg").textContent="Couldn't reach the band's song list. Check your internet."}
   finally{$("lGo").disabled=false}});
+function openSettings(){$("shUrlL").hidden=!!SHARED_URL;$("shUrl").value=store.get("ss.api","");applyRole();drawThSeg();$("setDlg").classList.add("open")}
+function drawThSeg(){document.querySelectorAll("#thSeg button").forEach(b=>b.classList.toggle("on",b.dataset.th===theme))}
+$("setBtn").onclick=openSettings;$("setDone").onclick=()=>$("setDlg").classList.remove("open");
+$("thSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;theme=b.dataset.th;store.set("ss.theme",theme);applyTheme();drawThSeg()};
 function accClose(){$("accMenu").hidden=true;$("accBtn").setAttribute("aria-expanded",false);$("accOut").dataset.sure="";$("accOut").textContent="Sign out"}
 $("accBtn").onclick=e=>{e.stopPropagation();const open=$("accMenu").hidden;accClose();if(open){$("accMenu").hidden=false;$("accBtn").setAttribute("aria-expanded",true)}};
 document.addEventListener("click",e=>{if(!$("accMenu").hidden&&!e.target.closest("#accMenu,#accBtn"))accClose()});
+$("accSettings").onclick=()=>{accClose();openSettings()};
 $("accOut").onclick=()=>{if($("accOut").dataset.sure!=="1"){$("accOut").dataset.sure="1";$("accOut").textContent="Tap again to sign out";return}accClose();$("signOut").click()};
-$("accMembers").onclick=()=>{accClose();$("libBtn").click();$("memBox").open=true;setTimeout(()=>$("memBox").scrollIntoView({block:"start"}),50)};
+$("accMembers").onclick=()=>{accClose();openSettings();$("memBox").open=true;setTimeout(()=>$("memBox").scrollIntoView({block:"start"}),50)};
 $("signOut").onclick=async()=>{try{await post({action:"signout"})}catch(e){}
-  TOKEN="";ME=null;store.set("ss.tok","");store.set("ss.me",null);personal={};store.set("ss.mine",{});$("libDlg").classList.remove("open");showLogin()};
+  TOKEN="";ME=null;store.set("ss.tok","");store.set("ss.me",null);personal={};store.set("ss.mine",{});$("libDlg").classList.remove("open");$("setDlg").classList.remove("open");showLogin()};
 // a once-a-day verse card for people who are already signed in
 function maybeVerseCard(){if(!TOKEN||!$("login").hidden||store.get("ss.verseDay","")===todayStr())return;
   fillVerse();$("vdName").textContent=ME&&ME.name?", "+ME.name.split(" ")[0]:"";$("verseDay").hidden=false;store.set("ss.verseDay",todayStr())}
 $("vdGo").onclick=()=>{$("verseDay").hidden=true};
 
 function applyRole(){const ed=canEdit(),ad=isAdmin();
+  $("addBtn").hidden=true;
   $("accBtn").hidden=!ME;if(ME){$("accBtn").textContent=(ME.name||"?").trim().charAt(0).toUpperCase();$("accBtn").setAttribute("aria-label",`Account: ${ME.name}. Tap to sign out`);
     $("accWho").innerHTML="";const b=document.createElement("b");b.textContent=ME.name;$("accWho").append("Signed in as",b,`${ME.role}`)}
   $("accMembers").hidden=!ad;
-  $("addBtn").hidden=!ed;$("leadBtn").hidden=!ed;$("libNew").hidden=!ed;if(!ed)$("libAdd").hidden=true;$("cSave").classList.toggle("noedit",!ed);
+  $("leadBtn").hidden=!ed;$("libNew").hidden=!ed;if(!ed)$("libAdd").hidden=true;$("cSave").classList.toggle("noedit",!ed);
   $("editBtn").textContent=ed?"Edit":"My version";
   ["setNew","setEdit","setClear"].forEach(id=>{$(id).hidden=!ed});
   $("meLine").textContent=ME?`Signed in as ${ME.name} (${ME.role}).`:"Not signed in.";
