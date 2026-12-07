@@ -25,6 +25,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d0f14;--panel:#171a22;--ink:#f2f0ea;--mute:#9aa0ad;--line:#2a2f3b;--chord:#ffb35c;--accent:#ff9a3c;--onacc:#1a1207}
 :root[data-theme=light]{color-scheme:light;--bg:#f7f5f0;--panel:#ffffff;--ink:#15171c;--mute:#5d6270;--line:#dcd8ce;--chord:#b4480b;--accent:#c2410c;--onacc:#fff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -50,6 +51,48 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 </style>
 </head>
 <body>
+<style>
+#login,#verseDay{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(18px,env(safe-area-inset-top)) 16px 24px}
+#login[hidden],#verseDay[hidden]{display:none}
+.lg{width:min(440px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
+.lg img{width:112px;height:112px;object-fit:contain}
+.lg h1{margin:0;font-size:24px;line-height:1.15}.lg .sub{margin:-8px 0 0;color:var(--mute);font-size:15px}
+.vc{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-align:left;border-left:5px solid var(--accent)}
+.vc small{display:block;color:var(--accent);font-weight:700;font-size:13px;margin-bottom:6px}
+.vc p{margin:0;font-size:18px;line-height:1.45}
+.vc cite{display:block;margin-top:8px;font-style:normal;font-weight:700;color:var(--mute);font-size:14px}
+.lf{width:100%;display:grid;gap:10px;text-align:left}
+.lf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.lf input{min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 14px;font-size:18px;color:var(--ink)}
+#lPin{letter-spacing:.4em;font-size:22px}
+.lf button[type=submit]{min-height:52px;font-size:18px;font-weight:700}
+#lMsg{min-height:1.3em;margin:0;font-size:14px;color:var(--accent);text-align:center}
+#lSetupBtn{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px}
+</style>
+<div id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lH">
+  <div class="lg">
+    <img src="icon-192.png" alt="" onerror="this.style.display='none'">
+    <h1 id="lH">Greater Heights Worship</h1>
+    <p class="sub">Song Sheet</p>
+    <div class="vc" aria-live="polite"><small>Verse for today</small><p class="vtext"></p><cite class="vref"></cite></div>
+    <form class="lf" id="lForm" autocomplete="on">
+      <label>Your name<input id="lName" name="username" autocomplete="username" autocapitalize="words" required></label>
+      <label>PIN<input id="lPin" name="password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" required></label>
+      <label id="lSetupL" hidden>Setup word (only for the very first sign-in)<input id="lSetup" type="password" autocomplete="off"></label>
+      <button type="submit" class="on" id="lGo">Sign in</button>
+      <p id="lMsg" role="status"></p>
+      <button type="button" id="lSetupBtn" hidden>First-time setup</button>
+    </form>
+  </div>
+</div>
+<div id="verseDay" hidden role="dialog" aria-modal="true" aria-labelledby="vdH">
+  <div class="lg" style="margin-top:8vh">
+    <img src="icon-192.png" alt="" onerror="this.style.display='none'">
+    <h1 id="vdH">Good to see you<span id="vdName"></span></h1>
+    <div class="vc"><small>Verse for today</small><p class="vtext"></p><cite class="vref"></cite></div>
+    <button class="on" id="vdGo" style="min-height:52px;font-size:18px;font-weight:700;width:100%">Let's worship</button>
+  </div>
+</div>
 
 <style>
 .top{display:flex;align-items:center;gap:8px;padding:8px max(3vw,10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -60,7 +103,7 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 .tp output{min-width:62px;text-align:center;font-weight:700}
 </style>
 <header class="top">
-  <div class="ttl"><b id="tTitle">Song</b><span id="tSub"></span></div>
+  <div class="ttl"><b id="tTitle">Song</b><span id="tSub"></span><button id="verBtn" class="ver" hidden></button></div>
   <div class="tp" aria-label="Transpose">
     <button id="dn" aria-label="Transpose down">−</button>
     <output id="key">Key</output>
@@ -77,6 +120,8 @@ button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)
 <style>
 .top button{padding:0 10px;font-size:15px}
 .top .thb{display:grid;justify-items:center;align-content:center;gap:0;padding:0 6px;min-width:46px;line-height:1}
+.ver{display:inline-flex;align-items:center;min-height:30px!important;margin-top:4px;padding:0 10px!important;font-size:13px!important;font-weight:700;border-radius:99px;border-color:var(--accent);color:var(--accent)}
+.ver.mine{background:var(--accent);color:var(--onacc)}
 .reflink{color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap}
 .thb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.thb small{font-size:10px;color:var(--mute)}
 .top .tp button{padding:0;min-width:40px}
@@ -195,6 +240,8 @@ body.nochords .stage .instr{display:block}
 .topbar{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;gap:8px;background:var(--panel);margin:-18px -18px 0;padding:12px 18px;border-bottom:1px solid var(--line)}
 .topbar h2{flex:1;font-size:20px}
 .card .row label.wide{grid-column:1/-1}
+.edto[hidden],.ver[hidden]{display:none!important}
+.edto{display:flex!important;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.edto select{flex:1}
 .secbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .secbar select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-weight:700;color:var(--ink)}
 .secbar .help{margin:0;font-size:13px}
@@ -243,8 +290,15 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 #setForm input{background:var(--panel)}
 .lib li{align-items:stretch}
 .setli{flex-wrap:nowrap}.setmain{flex:1;display:grid;gap:4px;min-width:0}
+.skey.ro{display:inline-flex;align-items:center;border:0;background:none;padding:0;min-height:0}
+.minetag{align-self:center;font-size:12px;font-weight:700;color:var(--accent);padding:0 6px}
 .skey{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);font-weight:700;font-size:14px;padding:0 6px;justify-self:start}
 .lib .num{display:grid;place-items:center;min-width:34px;font-weight:700;color:var(--accent);font-size:18px}
+.memrow{display:grid!important;grid-template-columns:1fr auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
+.memrow b small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.memrow .mctl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.memrow .mctl input{width:90px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px}
+.memadd{display:flex;gap:6px;flex-wrap:wrap}.memadd input{flex:1 1 110px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
 .lib li button.open{flex:1;text-align:left;display:grid;align-content:center;line-height:1.25;padding:8px 12px}
 .lib li button.open small{color:var(--mute);font-size:13px}
 .lib li button.addset{min-width:84px;font-weight:700;color:var(--accent)}
@@ -255,6 +309,7 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 <div class="dlg" id="edDlg" role="dialog" aria-modal="true" aria-labelledby="edH">
   <div class="card">
     <div class="topbar"><h2 id="edH">Edit song</h2><button id="edCancel">Cancel</button><button id="edSave" class="on">Save</button></div>
+    <label id="edToL" class="edto">Save to<select id="edTo" class="fsel"><option value="band">Band chart (everyone sees it)</option><option value="mine">My version only (just me)</option></select></label>
     <p class="help" id="edNote" style="color:var(--accent)"></p>
     <div class="row">
       <label>Title<input id="fTitle"></label>
@@ -462,14 +517,29 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
     <details id="shBox">
       <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Band settings</summary>
       <div style="display:grid;gap:10px;padding-top:6px">
-        <p class="help">Everyone shares one song list, kept in the band's Google Sheet. Only people who add or edit songs need the passcode.</p>
+        <p class="help" id="meLine"></p>
         <label id="shUrlL">Shared list address<input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></label>
-        <label>Band passcode<input id="shPass" type="password" autocomplete="off"></label>
+
         <p class="help" id="shStat"></p>
         <div class="acts">
           <button id="shUp" hidden>Add the starter songs</button>
-          <button id="shSync" class="on">Save and refresh</button>
+          <button id="shSync" class="on">Refresh</button>
+          <button id="signOut">Sign out</button>
         </div>
+      </div>
+    </details>
+    <details id="memBox" hidden>
+      <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Members</summary>
+      <div style="display:grid;gap:10px;padding-top:6px">
+        <p class="help">Admins manage members. Leaders edit band songs and set lists and can lead. Musicians view, follow and keep their own versions.</p>
+        <ul class="lib" id="memList"></ul>
+        <div class="memadd">
+          <input id="mName" placeholder="Name" autocomplete="off">
+          <select id="mRole" class="fsel"><option>Musician</option><option>Leader</option><option>Admin</option></select>
+          <input id="mPin" placeholder="PIN" inputmode="numeric" maxlength="6" autocomplete="off">
+          <button id="mAdd" class="on">Add</button>
+        </div>
+        <p class="help" id="memMsg"></p>
       </div>
     </details>
     <p class="help" id="libStat"></p>
@@ -599,6 +669,8 @@ const SHARED_URL="https://script.google.com/macros/s/AKfycbzHJ1nCp32RX5uFpd57ysR
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const STARTERS=[SAMPLE,SAMPLE2];
+let TOKEN=store.get("ss.tok",""),ME=store.get("ss.me",null),personal=store.get("ss.mine",{})||{},viewMine=store.get("ss.viewMine",{})||{},members=[];
+const canEdit=()=>!!(ME&&(ME.role==="Admin"||ME.role==="Leader")),isAdmin=()=>!!(ME&&ME.role==="Admin");
 /* Schedule: one set list per date. `setlist` always points at the ids of the set being viewed. */
 let schedule=store.get("ss.sched",[]);if(!Array.isArray(schedule))schedule=[];
 {const old=store.get("ss.set",[]);if(!schedule.length&&Array.isArray(old)&&old.length)schedule=[{id:"set"+Date.now(),date:todayStr(),name:"Service",ids:old}]}
@@ -703,8 +775,11 @@ function rowHTML(r){
 }
 
 function song(){return songs.find(s=>s.id===cur)||songs[0]}
+function useMine(s){return!!(personal[s.id]&&viewMine[s.id]!==false)}
+function shownText(s){return useMine(s)?personal[s.id]:s.text}
 function render(keep){secWordsCache.clear();
-  const s=song();pages=parse(s.text);
+  const s=song();pages=parse(shownText(s));
+  {const has=!!personal[s.id],vb=$("verBtn");vb.hidden=!has;if(has){const m=useMine(s);vb.textContent=m?"My version ⇄":"Band chart ⇄";vb.classList.toggle("mine",m);vb.title=m?"Showing your own version. Tap for the band chart.":"Showing the band chart. Tap for your version."}}
   $("tTitle").textContent=s.title||"Untitled";
   {const sp=setlist.indexOf(s.id),st=curSet(),bits=[s.artist||""];
    if(sp>=0)bits.push(`${niceDate(st.date)} · song ${sp+1} of ${setlist.length}`);
@@ -875,17 +950,35 @@ $("mic").onclick=()=>{
   }catch(e){say("Couldn't start listening here. Auto, taps and a pedal still work.")}
 };
 
-function openEd(s){$("fTitle").value=s.title||"";$("fArtist").value=s.artist||"";$("fKey").value=s.key||"";
+function openEd(s,target){
+  if(!target)target=canEdit()?(useMine(s)&&personal[s.id]?"mine":"band"):"mine";
+  edTarget=target;$("edTo").value=target;$("edToL").hidden=!canEdit()||!songs.some(x=>x.id===s.id);
+  const mineTxt=target==="mine"?(personal[s.id]||s.text):null;if(mineTxt!==null)s={...s,text:mineTxt};
+  applyEdTarget();
+  $("fTitle").value=s.title||"";$("fArtist").value=s.artist||"";$("fKey").value=s.key||"";
   {const m=songMeta(s.text);$("fBpm").value=m.bpm||"";$("fTime").value=m.time||"4/4";$("fLink").value=m.link||""}$("fText").value=stripMeta(s.text||"").replace(/^\n+/,"");
   $("edDlg").dataset.id=s.id;$("edNote").textContent="";$("edDlg").classList.add("open");
   edMode="";pm=null;psel=null;const hasLyrics=toModel(s.text||"").some(x=>x.t==="pair"&&x.lyric.trim()&&!/^Type your lyric line here$/.test(x.lyric.trim()));
   setEdMode(hasLyrics?"place":"text");if(!hasLyrics)$("fText").focus()}
+let edTarget="band";
+function applyEdTarget(){const mine=edTarget==="mine";
+  $("edH").textContent=mine?"My version":"Edit song";
+  ["fTitle","fArtist","fKey","fBpm","fTime","fLink"].forEach(id=>{$(id).disabled=mine});
+  $("edDel").textContent=mine?"Delete my version":"Delete song";$("edDel").hidden=mine&&!personal[$("edDlg").dataset.id||""];
+  $("edNote").textContent=mine?"Only you will see these changes. The band chart stays as it is.":""}
+$("edTo").onchange=()=>{edTarget=$("edTo").value;applyEdTarget()};
 $("editBtn").onclick=()=>openEd(song());
 $("edCancel").onclick=()=>$("edDlg").classList.remove("open");
 $("edSave").onclick=async()=>{
   if(!api()){$("edNote").textContent="Not connected to the shared song list, so this can't be saved. Ask your band admin for the link.";return}
   syncEditorText();
   const id=$("edDlg").dataset.id;
+  if(edTarget==="mine"){
+    const txt=$("fText").value;$("edSave").disabled=true;$("edNote").textContent="Saving your version…";
+    try{await post({action:"savePersonal",id,text:txt});personal[id]=txt;store.set("ss.mine",personal);viewMine[id]=true;store.set("ss.viewMine",viewMine);
+      $("edDlg").classList.remove("open");render(true);say("Saved as your version. Only you see it.")}
+    catch(e){$("edNote").textContent="Not saved. "+e.message}finally{$("edSave").disabled=false}
+    return}
   const s={id,title:$("fTitle").value.trim()||"Untitled",artist:$("fArtist").value.trim(),key:$("fKey").value.trim(),text:withMeta($("fText").value,$("fBpm").value,$("fTime").value,$("fLink").value)};
   $("edSave").disabled=true;$("edNote").textContent="Saving to the shared song list…";
   try{await post({action:"save",song:s});
@@ -894,6 +987,8 @@ $("edSave").onclick=async()=>{
   }catch(e){$("edNote").textContent="Not saved. "+e.message}
   finally{$("edSave").disabled=false}};
 $("edDel").onclick=async()=>{const id=$("edDlg").dataset.id;
+  if(edTarget==="mine"){try{await post({action:"deletePersonal",id});delete personal[id];store.set("ss.mine",personal);$("edDlg").classList.remove("open");render(true);say("Your version is deleted. Showing the band chart.")}
+    catch(e){$("edNote").textContent="Not deleted. "+e.message}return}
   if($("edDel").dataset.sure!==id){$("edDel").dataset.sure=id;$("edDel").textContent="Tap again to delete for everyone";return}
   $("edDel").dataset.sure="";$("edDel").textContent="Delete song";
   if(!api()){$("edNote").textContent="Not connected to the shared song list, so nothing was deleted.";return}
@@ -929,8 +1024,10 @@ function keyOptions(sg,sel){const a=keyRootPc(sg.key);if(!a)return"";
 function songRow(sg,i,inSet){
   const h=history(sg.id),meta=[sg.artist,sg.key&&("Key "+sg.key),inSet?"":(h.last?`last played ${agoText(h.last)}${h.count>1?` (${h.count}×)`:""}`:"not played yet")].filter(Boolean).join(" · ");
   const open=`<button class="open" data-open="${esc(sg.id)}">${esc(sg.title)}${meta?`<small>${esc(meta)}</small>`:""}</button>`;
+  if(inSet&&!canEdit()){const st=curSet(),kk=st&&st.keys?st.keys[sg.id]||"":"";return`<li class="${sg.id===cur?"cur":""} setli"><span class="num">${i+1}</span><div class="setmain">${open}${kk?`<span class="skey ro">Key ${esc(kk)}</span>`:""}</div></li>`}
   if(inSet){const st=curSet(),kk=st&&st.keys?st.keys[sg.id]||"":"";const ksel=sg.key&&keyRootPc(sg.key)?`<select class="skey" data-skey="${esc(sg.id)}" aria-label="Key for this date">${keyOptions(sg,kk)}</select>`:"";
     return`<li class="${sg.id===cur?"cur":""} setli"><span class="num">${i+1}</span><div class="setmain">${open}${ksel}</div>`+`<button class="mini" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button class="mini" data-down="${i}" aria-label="Move down"${i===setlist.length-1?" disabled":""}>↓</button><button class="mini" data-rm="${i}" aria-label="Remove from set list">✕</button></li>`;}
+  if(!canEdit())return`<li class="${sg.id===cur?"cur":""}">${open}${personal[sg.id]?`<span class="minetag">Mine</span>`:""}</li>`;
   const has=setlist.includes(sg.id),st=curSet(),lab=st?niceDate(st.date).replace(/^\w+,?\s*/,""):"Set";
   return`<li class="${sg.id===cur?"cur":""}">${open}<button class="addset${has?" in":""}" data-add="${esc(sg.id)}">${has?"✓ "+esc(lab):"+ "+esc(lab)}</button></li>`}
 function drawSetPick(){sortSched();const t=todayStr();
@@ -1127,7 +1224,7 @@ function applyLive(lv){
   const sh=+lv.key||0;if(cur!==lv.song||shift!==sh){shift=sh;openSong(lv.song,false,true)}
   const i=pages.findIndex(p=>p.name===lv.sec);if(i>=0&&i!==idx)go(i)}
 async function pollLive(){if(liveMode!=="follow"||document.visibilityState!=="visible")return;
-  try{const u=api();const r=await fetch(u+(u.includes("?")?"&":"?")+"action=live&t="+Date.now());const j=await r.json();if(j.ok)applyLive(j.live)}
+  try{const u=api();const r=await fetch(u+(u.includes("?")?"&":"?")+"action=live&token="+encodeURIComponent(TOKEN)+"&t="+Date.now());const j=await r.json();if(j.ok)applyLive(j.live);else if(j.error==="signin"){stopLive(true);needSignin()}}
   catch(e){$("liveTxt").textContent="Following · connection lost, retrying…"}}
 function startFollow(){if(!api()){say("Following needs the shared song list.");return}
   stopLive(true);liveMode="follow";lastLive="";$("liveTxt").textContent="Following · connecting…";liveUI();pollLive();livePoll=setInterval(pollLive,1500)}
@@ -1144,7 +1241,7 @@ const sigBeats=s=>({"4/4":4,"3/4":3,"6/8":6,"2/4":2,"12/8":12}[s]||4);
 const sigAccent=(s,b)=>b===0?2:((s==="6/8"&&b===3)||(s==="12/8"&&b%3===0))?1:0; // 2 = bar accent, 1 = group accent
 function drawBeats(){const n=sigBeats(cSig);$("cBeats").innerHTML=Array.from({length:n},()=>"<i></i>").join("")}
 function showClick(){$("cBpm").textContent=cBpm;$("cSig").value=cSig;drawBeats();
-  const m=songMeta(song().text);$("cSave").hidden=!!(m.bpm===cBpm&&(m.time||"4/4")===cSig);
+  const m=songMeta(song().text);$("cSave").hidden=!canEdit()||!!(m.bpm===cBpm&&(m.time||"4/4")===cSig);
   $("clkBtn").textContent=cRun?`♩ ${cBpm}`:"Click";$("clkBtn").classList.toggle("run",cRun);$("cGo").textContent=cRun?"Stop":"Start";$("cGo").classList.toggle("on",!cRun)}
 function blip(t,acc){const c=ctx();if(!c)return;const o=c.createOscillator(),g=c.createGain();
   o.frequency.value=acc===2?1600:acc===1?1250:1000;o.type="square";
@@ -1454,10 +1551,10 @@ function saveSet(){store.set("ss.sched",schedule);const st=curSet();if(!api()||!
       .then(()=>say("Set list updated for everyone.")).catch(e=>say("Set list not shared: "+e.message))},700)}
 function shStat(t){$("shStat").textContent=t;$("libStat").textContent=t}
 async function post(body){
-  let r;try{r=await fetch(api(),{method:"POST",body:JSON.stringify({...body,passcode:store.get("ss.pass","")})})}
+  let r;try{r=await fetch(api(),{method:"POST",body:JSON.stringify({...body,token:TOKEN})})}
   catch(e){throw new Error("Couldn't reach the shared song list. Check your internet and try again.")}
   const j=await r.json().catch(()=>({ok:false,error:"unexpected reply"}));
-  if(!j.ok)throw new Error(j.error==="wrong passcode"?"The band passcode is wrong or missing (Songs → Band settings).":"The shared list said: "+(j.error||"error"));
+  if(!j.ok){if(j.error==="signin"){needSignin();throw new Error("Please sign in again.")}throw new Error(j.error||"Something went wrong.")}
   return j;
 }
 const hhmm=d=>d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
@@ -1465,9 +1562,15 @@ async function sync(quiet){
   const u=api();
   if(!u){shStat("Not connected to a shared song list yet, so you're seeing the starter songs. Your band admin needs to set this up.");$("shUp").hidden=true;return}
   try{
-    const r=await fetch(u+(u.includes("?")?"&":"?")+"action=list&t="+Date.now());
-    const j=await r.json();if(!j.ok||!Array.isArray(j.songs))throw new Error("bad reply");
+    if(!TOKEN){showLogin();return}
+    const r=await fetch(u+(u.includes("?")?"&":"?")+"action=list&token="+encodeURIComponent(TOKEN)+"&t="+Date.now());
+    const j=await r.json();
+    if(!j.ok&&j.error==="signin"){needSignin();return}
+    if(!j.ok||!Array.isArray(j.songs))throw new Error("bad reply");
     lastSync=Date.now();
+    if(j.me){ME=j.me;store.set("ss.me",ME)}
+    personal=(j.personal&&typeof j.personal==="object")?j.personal:{};store.set("ss.mine",personal);
+    members=Array.isArray(j.members)?j.members:[];applyRole();
     if(j.songs.length){
       fromServer=true;
       songs=j.songs.map(x=>({id:String(x.id),title:String(x.title||"Untitled"),artist:String(x.artist||""),key:String(x.key||""),text:String(x.text||"")}));
@@ -1482,15 +1585,68 @@ async function sync(quiet){
       $("shUp").hidden=true;shStat(`Shared song list · ${songs.length} song${songs.length===1?"":"s"} · updated ${hhmm(new Date())}`);
       if(!quiet)say("Song list updated.");
     }else{fromServer=false;songs=STARTERS.slice();cur=songs[0].id;render();$("shUp").hidden=false;
-      shStat("The shared song list is empty. Tap “Add the starter songs” to put the first two songs in it.")}
+      $("shUp").hidden=!canEdit();shStat(canEdit()?"The shared song list is empty. Tap “Add the starter songs” to put the first two songs in it.":"The shared song list is empty. A leader needs to add songs.")}
   }catch(e){shStat(`Offline: showing the copy of the shared list from ${lastSync?hhmm(new Date(lastSync)):"your last visit"}. Changes need internet.`);if(!quiet)say("Offline: showing the last copy of the shared list.")}
 }
-$("libBtn").addEventListener("click",()=>{$("shUrlL").hidden=!!SHARED_URL;$("shUrl").value=store.get("ss.api","");$("shPass").value=store.get("ss.pass","")});
-$("shSync").onclick=()=>{if(!SHARED_URL)store.set("ss.api",$("shUrl").value.trim());store.set("ss.pass",$("shPass").value);shStat("Refreshing…");sync(false).then(drawLib)};
+$("libBtn").addEventListener("click",()=>{$("shUrlL").hidden=!!SHARED_URL;$("shUrl").value=store.get("ss.api","");applyRole()});
+$("shSync").onclick=()=>{if(!SHARED_URL)store.set("ss.api",$("shUrl").value.trim());shStat("Refreshing…");sync(false).then(drawLib)};
 $("libRef").onclick=()=>{shStat("Refreshing…");sync(false).then(drawLib)};
-$("shUp").onclick=()=>{store.set("ss.pass",$("shPass").value);shStat("Adding…");
+$("shUp").onclick=()=>{shStat("Adding…");
   post({action:"saveMany",songs:STARTERS}).then(()=>sync(true)).then(drawLib).catch(e=>shStat(e.message))};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastSync>60000)sync(true)});
+
+/* ---- Sign-in, roles, personal versions, members ---- */
+const VERSES=[["Isaiah 40:31", "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."], ["Joshua 1:9", "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."], ["Isaiah 41:10", "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."], ["Philippians 4:13", "I can do all things through Christ which strengtheneth me."], ["Psalm 28:7", "The LORD is my strength and my shield; my heart trusted in him, and I am helped: therefore my heart greatly rejoiceth; and with my song will I praise him."], ["Jeremiah 29:11", "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."], ["Romans 8:28", "And we know that all things work together for good to them that love God, to them who are the called according to his purpose."], ["Psalm 46:1", "God is our refuge and strength, a very present help in trouble."], ["Proverbs 3:5-6", "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."], ["Matthew 11:28", "Come unto me, all ye that labour and are heavy laden, and I will give you rest."], ["John 14:27", "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."], ["Psalm 100:2", "Serve the LORD with gladness: come before his presence with singing."], ["2 Timothy 1:7", "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."], ["Deuteronomy 31:6", "Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee."], ["Psalm 121:1-2", "I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth."], ["Lamentations 3:22-23", "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."], ["Romans 8:31", "What shall we then say to these things? If God be for us, who can be against us?"], ["1 Peter 5:7", "Casting all your care upon him; for he careth for you."], ["Zephaniah 3:17", "The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing."], ["Galatians 6:9", "And let us not be weary in well doing: for in due season we shall reap, if we faint not."], ["Psalm 95:1", "O come, let us sing unto the LORD: let us make a joyful noise to the rock of our salvation."], ["Colossians 3:23", "And whatsoever ye do, do it heartily, as to the Lord, and not unto men."], ["Psalm 23:1", "The LORD is my shepherd; I shall not want."], ["Isaiah 43:2", "When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee."], ["John 16:33", "These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world."], ["Psalm 34:18", "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."], ["Philippians 4:6-7", "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."], ["2 Corinthians 12:9", "And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness."], ["Psalm 37:4", "Delight thyself also in the LORD; and he shall give thee the desires of thine heart."], ["Nehemiah 8:10", "Neither be ye sorry; for the joy of the LORD is your strength."], ["Hebrews 13:5", "For he hath said, I will never leave thee, nor forsake thee."]];
+function verseToday(){const d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);return VERSES[((n*7+3)%VERSES.length+VERSES.length)%VERSES.length]}
+function fillVerse(){const [ref,txt]=verseToday();document.querySelectorAll(".vtext").forEach(e=>e.textContent=txt);document.querySelectorAll(".vref").forEach(e=>e.textContent=ref+" (KJV)")}
+function showLogin(){fillVerse();store.set("ss.verseDay",todayStr());$("login").hidden=false;$("lMsg").textContent="";
+  if(liveMode!=="off")stopLive(true);
+  const u=api();if(!u){$("lMsg").textContent="This app isn't connected to the band's song list yet.";return}
+  fetch(u+(u.includes("?")?"&":"?")+"action=hello&t="+Date.now()).then(r=>r.json()).then(j=>{
+    $("lSetupBtn").hidden=!j.needsSetup;if(j.needsSetup){$("lMsg").textContent="No members yet. The band admin should tap First-time setup."}})
+    .catch(()=>{$("lMsg").textContent="No internet. Connect to sign in."});
+  setTimeout(()=>$("lName").focus(),50)}
+function needSignin(){TOKEN="";store.set("ss.tok","");showLogin()}
+$("lSetupBtn").onclick=()=>{$("lSetupL").hidden=!$("lSetupL").hidden;$("lGo").textContent=$("lSetupL").hidden?"Sign in":"Create admin and sign in"};
+$("lForm").addEventListener("submit",async e=>{e.preventDefault();
+  const name=$("lName").value.trim(),pin=$("lPin").value.trim(),setup=$("lSetupL").hidden?"":$("lSetup").value;
+  if(!name||!/^\d{4,6}$/.test(pin)){$("lMsg").textContent="Enter your name and your 4–6 digit PIN.";return}
+  $("lGo").disabled=true;$("lMsg").textContent="Signing in…";
+  try{const r=await fetch(api(),{method:"POST",body:JSON.stringify({action:"signin",name,pin,setup:setup||undefined})});const j=await r.json();
+    if(!j.ok){$("lMsg").textContent=j.error||"Couldn't sign in.";if(j.setup)$("lSetupBtn").hidden=false;return}
+    TOKEN=j.token;ME=j.me;store.set("ss.tok",TOKEN);store.set("ss.me",ME);$("lPin").value="";$("lSetup").value="";
+    $("login").hidden=true;applyRole();say(`Welcome, ${ME.name}.`);await sync(true);drawLib();
+  }catch(err){$("lMsg").textContent="Couldn't reach the band's song list. Check your internet."}
+  finally{$("lGo").disabled=false}});
+$("signOut").onclick=async()=>{try{await post({action:"signout"})}catch(e){}
+  TOKEN="";ME=null;store.set("ss.tok","");store.set("ss.me",null);personal={};store.set("ss.mine",{});$("libDlg").classList.remove("open");showLogin()};
+// a once-a-day verse card for people who are already signed in
+function maybeVerseCard(){if(!TOKEN||!$("login").hidden||store.get("ss.verseDay","")===todayStr())return;
+  fillVerse();$("vdName").textContent=ME&&ME.name?", "+ME.name.split(" ")[0]:"";$("verseDay").hidden=false;store.set("ss.verseDay",todayStr())}
+$("vdGo").onclick=()=>{$("verseDay").hidden=true};
+
+function applyRole(){const ed=canEdit(),ad=isAdmin();
+  $("addBtn").hidden=!ed;$("leadBtn").hidden=!ed;$("libNew").hidden=!ed;if(!ed)$("libAdd").hidden=true;$("cSave").classList.toggle("noedit",!ed);
+  $("editBtn").textContent=ed?"Edit":"My version";
+  ["setNew","setEdit","setClear"].forEach(id=>{$(id).hidden=!ed});
+  $("meLine").textContent=ME?`Signed in as ${ME.name} (${ME.role}).`:"Not signed in.";
+  $("signOut").hidden=!ME;$("memBox").hidden=!ad;if(ad)drawMembers()}
+function drawMembers(){$("memList").innerHTML=members.map(m=>`<li class="memrow" data-m="${esc(m.name)}">
+    <b>${esc(m.name)}<small>${esc(m.role)}${m.active?"":" · switched off"}${m.last?" · last signed in "+esc(niceDate(m.last)):" · not signed in yet"}</small></b>
+    <select class="fsel" data-role>${["Musician","Leader","Admin"].map(r=>`<option${r===m.role?" selected":""}>${r}</option>`).join("")}</select>
+    <div class="mctl"><input data-pin placeholder="New PIN" inputmode="numeric" maxlength="6" autocomplete="off"><button data-save>Save</button>
+    ${ME&&m.name.toLowerCase()===ME.name.toLowerCase()?`<span class="help" style="align-self:center">That's you</span>`:`<button data-act>${m.active?"Switch off":"Switch on"}</button><button data-rm>Remove</button>`}</div></li>`).join("")||`<li class="help">No members loaded.</li>`}
+async function memAction(body,okMsg){$("memMsg").textContent="Saving…";
+  try{await post(body);$("memMsg").textContent=okMsg;await sync(true);drawMembers()}catch(e){$("memMsg").textContent=e.message}}
+$("memList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const li=b.closest("[data-m]");const name=li.dataset.m;const m=members.find(x=>x.name===name);
+  if(b.hasAttribute("data-save")){const pin=li.querySelector("[data-pin]").value.trim();if(pin&&!/^\d{4,6}$/.test(pin)){$("memMsg").textContent="PINs are 4 to 6 digits.";return}
+    memAction({action:"saveMember",name,role:li.querySelector("[data-role]").value,pin:pin||undefined,active:m.active},pin?`Saved. Tell ${name} their new PIN.`:"Saved.")}
+  else if(b.hasAttribute("data-act"))memAction({action:"saveMember",name,role:m.role,active:!m.active},m.active?`${name} is switched off and signed out.`:`${name} can sign in again.`);
+  else if(b.hasAttribute("data-rm")){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to remove";return}memAction({action:"removeMember",name},`${name} was removed.`)}};
+$("mAdd").onclick=()=>{const name=$("mName").value.trim(),pin=$("mPin").value.trim();
+  if(!name||!/^\d{4,6}$/.test(pin)){$("memMsg").textContent="Enter a name and a 4–6 digit PIN.";return}
+  memAction({action:"saveMember",name,role:$("mRole").value,pin},`${name} added. Tell them their PIN.`).then(()=>{$("mName").value="";$("mPin").value=""})};
+$("verBtn").onclick=()=>{const s=song();viewMine[s.id]=!useMine(s);store.set("ss.viewMine",viewMine);render(true);say(useMine(s)?"Showing your version.":"Showing the band chart.")};
 
 /* offline: save the app on the phone (only on the real website, not in previews) */
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.hostname)){
@@ -1498,6 +1654,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|anthropi
 shift=setKeyShift(cur);
 render();
 loadSongTempo();
+applyRole();
+if(api()&&!TOKEN)showLogin();else maybeVerseCard();
 sync(true).then(()=>{if(!cRun)loadSongTempo()});
 }
 </script>

@@ -1,127 +1,221 @@
 /**
- * Song Sheet – shared song list
- * Stores songs in a sheet tab called "Songs" and serves them to the Song Sheet page.
+ * Song Sheet – shared song list, schedule, sign-in and personal versions
+ *
+ * Tabs this script creates in the Sheet:
+ *   Songs     – the band's charts (one row per song)
+ *   Schedule  – one row per dated set list (song ids + the key for each song)
+ *   Members   – who can sign in, their role, and a scrambled PIN (never the PIN itself)
+ *   Personal  – each member's own versions of songs (only they see them)
  *
  * Setup (once):
- * 1. Make a new Google Sheet. Extensions → Apps Script. Paste this file over everything.
- * 2. Optional but recommended: Project Settings (gear) → Script properties →
- *    Add property  PASSCODE  = a word your band shares. Needed to add, edit or delete songs.
- * 3. Deploy → New deployment → type "Web app".
- *    Execute as: Me.   Who has access: Anyone.
- *    Copy the web app address (ends in /exec).
- * 4. In the Song Sheet page: Songs → Band settings → enter the passcode.
+ * 1. Extensions → Apps Script in the band's Google Sheet. Paste this file over everything and save.
+ * 2. Project Settings (gear) → Script properties → PASSCODE = a setup word only you know.
+ *    It's only used to create the first Admin account.
+ * 3. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the /exec address.
+ * 4. Open the Song Sheet, tap "First-time setup", enter the setup word, your name and a PIN.
  *
  * Updating this script later: Deploy → Manage deployments → pencil → Version: New version → Deploy.
  * (Keeps the same /exec address.)
+ *
+ * Roles:  Admin    – everything, plus adding and removing members
+ *         Leader   – edit band songs and set lists, lead the band (leader mode)
+ *         Musician – view songs and set lists, follow the leader, keep their own versions of songs
  */
 
 const SHEET_NAME = 'Songs';
-const HEADERS = ['id', 'title', 'artist', 'key', 'text', 'updated'];
+const HEADERS = ['id', 'title', 'artist', 'key', 'text', 'updated', 'updated by'];
 const SET_NAME = 'Setlist';      // older single set list (still read for upgrading)
-const SCHED_NAME = 'Schedule';   // one row per dated set list
+const SCHED_NAME = 'Schedule';
+const MEMBERS = 'Members';
+const PERSONAL = 'Personal';
+const ROLES = ['Admin', 'Leader', 'Musician'];
+const SESSION_DAYS = 90;          // a phone stays signed in this long
+const MAX_TRIES = 5;              // wrong PINs before a 10-minute lock
 
+/* ---------------- sheets ---------------- */
+
+function tab_(name, headers, textCols, width) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    if (textCols) sh.getRange(textCols).setNumberFormat('@'); // plain text, never formulas
+    if (width) sh.setColumnWidth(width[0], width[1]);
+  }
+  return sh;
+}
 function sheet_() {
-  const ss = SpreadsheetApp.getActive();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange('A:E').setNumberFormat('@'); // keep chord text as plain text, never formulas
-    sh.setColumnWidth(5, 420);
-  }
+  const sh = tab_(SHEET_NAME, HEADERS, 'A:E', [5, 420]);
+  if (sh.getRange(1, 7).getValue() === '') sh.getRange(1, 7).setValue('updated by').setFontWeight('bold');
   return sh;
 }
-
-function setSheet_() {
-  const ss = SpreadsheetApp.getActive();
-  let sh = ss.getSheetByName(SET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SET_NAME);
-    sh.getRange(1, 1, 1, 3).setValues([['order', 'id', 'title (for reference)']]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange('B:B').setNumberFormat('@');
-  }
-  return sh;
-}
-
-function readSetlist_() {
-  const sh = setSheet_();
-  const last = sh.getLastRow();
-  if (last < 2) return [];
-  return sh.getRange(2, 2, last - 1, 1).getValues().map(r => String(r[0])).filter(String);
-}
-
+function setSheet_() { return tab_(SET_NAME, ['order', 'id', 'title (for reference)'], 'B:B'); }
 function schedSheet_() {
-  const ss = SpreadsheetApp.getActive();
-  let sh = ss.getSheetByName(SCHED_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SCHED_NAME);
-    sh.getRange(1, 1, 1, 6).setValues([['id', 'date', 'name', 'song ids', 'songs (for reference)', 'keys']]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange('A:D').setNumberFormat('@'); // keep dates as plain YYYY-MM-DD text
-    sh.setColumnWidth(5, 420);
-  }
-  if (sh.getRange(1, 6).getValue() === '') sh.getRange(1, 6).setValue('keys').setFontWeight('bold'); // upgrade older sheets
+  const sh = tab_(SCHED_NAME, ['id', 'date', 'name', 'song ids', 'songs (for reference)', 'keys'], 'A:D', [5, 420]);
+  if (sh.getRange(1, 6).getValue() === '') sh.getRange(1, 6).setValue('keys').setFontWeight('bold');
   return sh;
 }
+function membersSheet_() { return tab_(MEMBERS, ['name', 'role', 'pin (scrambled)', 'salt', 'active', 'last sign-in'], 'A:D'); }
+function personalSheet_() { return tab_(PERSONAL, ['member', 'song id', 'text', 'updated'], 'A:C', [3, 420]); }
+
+function rows_(sh, cols) {
+  const last = sh.getLastRow();
+  return last < 2 ? [] : sh.getRange(2, 1, last - 1, cols).getValues();
+}
+
+function readSetlist_() { return rows_(setSheet_(), 2).map(r => String(r[1])).filter(String); }
 
 function readSchedule_() {
-  const sh = schedSheet_();
-  const last = sh.getLastRow();
-  if (last < 2) return [];
-  return sh.getRange(2, 1, last - 1, 6).getValues()
-    .filter(r => r[0] !== '')
-    .map(r => ({
-      id: String(r[0]),
-      date: r[1] instanceof Date ? Utilities.formatDate(r[1], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r[1]),
-      name: String(r[2]),
-      ids: String(r[3]).split(',').map(x => x.trim()).filter(String),
-      keys: parseKeys_(r[5])
-    }));
+  return rows_(schedSheet_(), 6).filter(r => r[0] !== '').map(r => ({
+    id: String(r[0]),
+    date: r[1] instanceof Date ? Utilities.formatDate(r[1], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r[1]),
+    name: String(r[2]),
+    ids: String(r[3]).split(',').map(x => x.trim()).filter(String),
+    keys: parseKeys_(r[5])
+  }));
 }
-
 function parseKeys_(v) {
   try { const o = JSON.parse(String(v || '{}')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
 }
 
 function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function clean_(v) { return String(v == null ? '' : v).slice(0, 45000); }
+
+/* ---------------- sign-in ---------------- */
+
+function hash_(pin, salt) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pin, Utilities.Charset.UTF_8);
+  return bytes.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function findMember_(name) {
+  const want = String(name || '').trim().toLowerCase();
+  const data = rows_(membersSheet_(), 6);
+  for (let i = 0; i < data.length; i++) {
+    if (String(data[i][0]).trim().toLowerCase() === want) {
+      return { row: i + 2, name: String(data[i][0]).trim(), role: String(data[i][1]), hash: String(data[i][2]), salt: String(data[i][3]),
+               active: data[i][4] !== false && String(data[i][4]).toLowerCase() !== 'false' && String(data[i][4]).toLowerCase() !== 'no' };
+    }
+  }
+  return null;
+}
+function validPin_(pin) { return /^\d{4,6}$/.test(String(pin || '')); }
+
+function newSession_(m) {
+  const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('tok_' + token,
+    JSON.stringify({ name: m.name, role: m.role, exp: Date.now() + SESSION_DAYS * 864e5 }));
+  membersSheet_().getRange(m.row, 6).setValue(new Date());
+  return token;
+}
+// who is asking, or null
+function who_(token) {
+  if (!token || !/^[a-f0-9]{64}$/.test(String(token))) return null;
+  const cache = CacheService.getScriptCache(), hit = cache.get('who_' + token); // remembered for a minute, keeps leader mode quick
+  if (hit) {
+    try {
+      const c = JSON.parse(hit), changed = +(cache.get('memchg_' + c.u.name.toLowerCase()) || 0);
+      if (changed < c.t) return c.u; // the member wasn't changed by an Admin since this was remembered
+    } catch (e) {}
+  }
+  const u = whoSlow_(token);
+  if (u) cache.put('who_' + token, JSON.stringify({ u: u, t: Date.now() }), 60);
+  return u;
+}
+function whoSlow_(token) {
+  const props = PropertiesService.getScriptProperties();
+  const raw = props.getProperty('tok_' + token);
+  if (!raw) return null;
+  let s; try { s = JSON.parse(raw); } catch (e) { return null; }
+  if (!s || s.exp < Date.now()) { props.deleteProperty('tok_' + token); return null; }
+  const m = findMember_(s.name);
+  if (!m || !m.active) { props.deleteProperty('tok_' + token); return null; } // removed or switched off: signed out everywhere
+  return { name: m.name, role: m.role };
+}
+const canEdit_ = u => u && (u.role === 'Admin' || u.role === 'Leader');
+const isAdmin_ = u => u && u.role === 'Admin';
+
+function membersCount_() { return rows_(membersSheet_(), 1).filter(r => String(r[0]).trim()).length; }
+
+function signIn_(body) {
+  const cache = CacheService.getScriptCache();
+  const name = String(body.name || '').trim(), pin = String(body.pin || '');
+  if (!name || !validPin_(pin)) return { ok: false, error: 'Enter your name and a 4–6 digit PIN.' };
+
+  // first-time setup: no members yet → the setup word creates the first Admin
+  if (body.setup) {
+    if (membersCount_() > 0) return { ok: false, error: 'Setup is already done. Sign in instead.' };
+    const pass = PropertiesService.getScriptProperties().getProperty('PASSCODE') || '';
+    if (!pass) return { ok: false, error: 'Add a PASSCODE in Apps Script → Project Settings → Script properties first.' };
+    if (String(body.setup) !== pass) return { ok: false, error: 'That setup word is not right.' };
+    const salt = Utilities.getUuid();
+    membersSheet_().appendRow([name, 'Admin', hash_(pin, salt), salt, true, '']);
+    const m = findMember_(name);
+    return { ok: true, token: newSession_(m), me: { name: m.name, role: m.role } };
+  }
+
+  const lockKey = 'tries_' + name.toLowerCase();
+  const tries = +(cache.get(lockKey) || 0);
+  if (tries >= MAX_TRIES) return { ok: false, error: 'Too many wrong PINs. Try again in 10 minutes.' };
+  const m = findMember_(name);
+  if (!m || !m.active || hash_(pin, m.salt) !== m.hash) {
+    cache.put(lockKey, String(tries + 1), 600);
+    if (!membersCount_()) return { ok: false, error: 'No members yet. Use First-time setup.', setup: true };
+    return { ok: false, error: 'Name or PIN is not right.' };
+  }
+  cache.remove(lockKey);
+  return { ok: true, token: newSession_(m), me: { name: m.name, role: m.role } };
 }
 
-// Leader mode: the leader's phone stores where the band is; other phones ask for it every couple of seconds.
+/* ---------------- reading ---------------- */
+
 function readLive_() {
   const v = CacheService.getScriptCache().get('live');
   try { return v ? JSON.parse(v) : null; } catch (e) { return null; }
 }
 
-// Anyone with the address can read the song list.
 function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'live') return json_({ ok: true, live: readLive_() });
-  const values = sheet_().getDataRange().getValues();
-  values.shift(); // headers
-  const songs = values
-    .filter(r => r[0] !== '')
+  const p = (e && e.parameter) || {};
+  if (p.action === 'hello') return json_({ ok: true, needsSetup: membersCount_() === 0 }); // used by the sign-in screen
+  const u = who_(p.token);
+  if (!u) return json_({ ok: false, error: 'signin', needsSetup: membersCount_() === 0 });
+  if (p.action === 'live') return json_({ ok: true, live: readLive_() });
+
+  const songs = rows_(sheet_(), 5).filter(r => r[0] !== '')
     .map(r => ({ id: String(r[0]), title: r[1], artist: r[2], key: r[3], text: r[4] }));
-  return json_({ ok: true, songs: songs, setlist: readSetlist_(), schedule: readSchedule_() });
+  const mine = {};
+  rows_(personalSheet_(), 3).forEach(r => { if (String(r[0]).toLowerCase() === u.name.toLowerCase()) mine[String(r[1])] = String(r[2]); });
+  const out = { ok: true, me: u, songs: songs, setlist: readSetlist_(), schedule: readSchedule_(), personal: mine };
+  if (isAdmin_(u)) out.members = rows_(membersSheet_(), 6).filter(r => String(r[0]).trim())
+    .map(r => ({ name: String(r[0]), role: String(r[1]), active: r[4] !== false && String(r[4]).toLowerCase() !== 'false',
+                 last: r[5] instanceof Date ? Utilities.formatDate(r[5], Session.getScriptTimeZone(), 'yyyy-MM-dd') : '' }));
+  return json_(out);
 }
 
-// Adding, editing and deleting need the band passcode (if one is set).
+/* ---------------- changes ---------------- */
+
 function doPost(e) {
   let body;
-  try {
-    body = JSON.parse(e.postData.contents);
-  } catch (err) {
-    return json_({ ok: false, error: 'bad request' });
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad request' }); }
+
+  if (body.action === 'signin') return json_(signIn_(body));
+
+  const u = who_(body.token);
+  if (!u) return json_({ ok: false, error: 'signin' });
+
+  if (body.action === 'signout') {
+    PropertiesService.getScriptProperties().deleteProperty('tok_' + body.token);
+    CacheService.getScriptCache().remove('who_' + body.token);
+    return json_({ ok: true });
   }
 
-  const pass = PropertiesService.getScriptProperties().getProperty('PASSCODE') || '';
-  if (pass && body.passcode !== pass) return json_({ ok: false, error: 'wrong passcode' });
-
   if (body.action === 'live') {
+    if (!canEdit_(u)) return json_({ ok: false, error: 'Only leaders can lead the band.' });
     const lv = body.live || {};
-    const live = { song: String(lv.song || ''), sec: String(lv.sec || ''), key: String(lv.key || '').slice(0, 8), by: String(lv.by || '').slice(0, 40), t: Date.now() };
+    const live = { song: String(lv.song || ''), sec: String(lv.sec || ''), key: String(lv.key || '').slice(0, 8), by: u.name, t: Date.now() };
     if (lv.stop) CacheService.getScriptCache().remove('live');
     else CacheService.getScriptCache().put('live', JSON.stringify(live), 21600); // forgotten after 6 hours
     return json_({ ok: true });
@@ -130,43 +224,79 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    // ---- personal versions: anyone signed in, only their own ----
+    if (body.action === 'savePersonal' || body.action === 'deletePersonal') {
+      const ps = personalSheet_();
+      const data = rows_(ps, 2);
+      const id = String(body.id || (body.song && body.song.id) || '');
+      let row = -1;
+      data.forEach((r, i) => { if (String(r[0]).toLowerCase() === u.name.toLowerCase() && String(r[1]) === id) row = i + 2; });
+      if (body.action === 'deletePersonal') { if (row > 0) ps.deleteRow(row); return json_({ ok: true }); }
+      const vals = [u.name, id, clean_(body.text), new Date()];
+      if (row > 0) ps.getRange(row, 1, 1, 4).setValues([vals]); else ps.appendRow(vals);
+      return json_({ ok: true });
+    }
+
+    // ---- members: Admin only ----
+    if (body.action === 'saveMember' || body.action === 'removeMember') {
+      if (!isAdmin_(u)) return json_({ ok: false, error: 'Only an Admin can manage members.' });
+      const ms = membersSheet_();
+      const m = findMember_(body.name);
+      CacheService.getScriptCache().put('memchg_' + String(body.name || '').trim().toLowerCase(), String(Date.now()), 300); // role/PIN/switch-off takes effect right away
+      if (body.action === 'removeMember') {
+        if (!m) return json_({ ok: true });
+        if (m.name.toLowerCase() === u.name.toLowerCase()) return json_({ ok: false, error: "You can't remove yourself." });
+        ms.deleteRow(m.row);
+        return json_({ ok: true });
+      }
+      const name = String(body.name || '').trim().slice(0, 40);
+      const role = ROLES.indexOf(body.role) >= 0 ? body.role : 'Musician';
+      if (!name) return json_({ ok: false, error: 'Enter a name.' });
+      if (m && m.name.toLowerCase() === u.name.toLowerCase() && role !== 'Admin') return json_({ ok: false, error: "You can't remove your own Admin role." });
+      if (m && m.name.toLowerCase() === u.name.toLowerCase() && body.active === false) return json_({ ok: false, error: "You can't switch yourself off." });
+      if (body.pin && !validPin_(body.pin)) return json_({ ok: false, error: 'PINs are 4 to 6 digits.' });
+      if (!m && !body.pin) return json_({ ok: false, error: 'Give the new member a PIN.' });
+      const active = body.active !== false;
+      if (m) {
+        ms.getRange(m.row, 2).setValue(role);
+        ms.getRange(m.row, 5).setValue(active);
+        if (body.pin) { const salt = Utilities.getUuid(); ms.getRange(m.row, 3, 1, 2).setValues([[hash_(body.pin, salt), salt]]); }
+      } else {
+        const salt = Utilities.getUuid();
+        ms.appendRow([name, role, hash_(body.pin, salt), salt, active, '']);
+      }
+      return json_({ ok: true });
+    }
+
+    // ---- band songs and schedule: Admin and Leader ----
+    if (!canEdit_(u)) return json_({ ok: false, error: 'Only leaders can change the band chart. Save it as your own version instead.' });
+
     const sh = sheet_();
     const last = sh.getLastRow();
     const ids = last > 0 ? sh.getRange(1, 1, last, 1).getValues().map(r => String(r[0])) : [];
+    const titles = {};
+    if (last > 1) sh.getRange(2, 1, last - 1, 2).getValues().forEach(r => { titles[String(r[0])] = r[1]; });
 
     const save = song => {
       if (!song || !song.id) return;
-      const row = [String(song.id), clean_(song.title), clean_(song.artist), clean_(song.key), clean_(song.text), new Date()];
+      const row = [String(song.id), clean_(song.title), clean_(song.artist), clean_(song.key), clean_(song.text), new Date(), u.name];
       const i = ids.indexOf(String(song.id));
-      if (i > 0) {
-        sh.getRange(i + 1, 1, 1, row.length).setValues([row]);
-      } else {
-        sh.appendRow(row);
-        ids.push(String(song.id));
-      }
+      if (i > 0) sh.getRange(i + 1, 1, 1, row.length).setValues([row]);
+      else { sh.appendRow(row); ids.push(String(song.id)); }
     };
 
     if (body.action === 'save') {
       save(body.song);
     } else if (body.action === 'saveMany') {
       (body.songs || []).forEach(save);
-    } else if (body.action === 'setlist') {
-      const ids = (body.ids || []).map(String).slice(0, 100);
-      const titles = {};
-      if (last > 1) sh.getRange(2, 1, last - 1, 2).getValues().forEach(r => { titles[String(r[0])] = r[1]; });
-      const ssh = setSheet_();
-      if (ssh.getLastRow() > 1) ssh.getRange(2, 1, ssh.getLastRow() - 1, 3).clearContent();
-      if (ids.length) ssh.getRange(2, 1, ids.length, 3).setValues(ids.map((id, i) => [i + 1, id, titles[id] || '']));
     } else if (body.action === 'saveSet') {
       const st = body.set || {};
       if (!st.id) return json_({ ok: false, error: 'missing set id' });
-      const titles = {};
-      if (last > 1) sh.getRange(2, 1, last - 1, 2).getValues().forEach(r => { titles[String(r[0])] = r[1]; });
-      const ids = (st.ids || []).map(String).slice(0, 100);
+      const sids0 = (st.ids || []).map(String).slice(0, 100);
       const keys = {};
-      Object.keys(st.keys || {}).forEach(k => { if (ids.indexOf(String(k)) >= 0) keys[String(k)] = String(st.keys[k]).slice(0, 8); });
-      const row = [String(st.id), clean_(st.date), clean_(st.name), ids.join(','),
-        ids.map(id => (titles[id] || '?') + (keys[id] ? ' (' + keys[id] + ')' : '')).join(' · '), JSON.stringify(keys)];
+      Object.keys(st.keys || {}).forEach(k => { if (sids0.indexOf(String(k)) >= 0) keys[String(k)] = String(st.keys[k]).slice(0, 8); });
+      const row = [String(st.id), clean_(st.date), clean_(st.name), sids0.join(','),
+        sids0.map(id => (titles[id] || '?') + (keys[id] ? ' (' + keys[id] + ')' : '')).join(' · '), JSON.stringify(keys)];
       const ssh = schedSheet_();
       const n = ssh.getLastRow();
       const sids = n > 0 ? ssh.getRange(1, 1, n, 1).getValues().map(r => String(r[0])) : [];
@@ -188,8 +318,4 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-}
-
-function clean_(v) {
-  return String(v == null ? '' : v).slice(0, 45000);
 }
