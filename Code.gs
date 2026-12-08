@@ -208,6 +208,12 @@ function signUp_(body) {
 
 /* ---------------- reading ---------------- */
 
+// Instant leader mode: Firebase settings an Admin pastes in Settings, plus a secret room name
+function fbRead_() {
+  const v = PropertiesService.getScriptProperties().getProperty('FIREBASE');
+  try { return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+
 function readLive_() {
   const v = CacheService.getScriptCache().get('live');
   try { return v ? JSON.parse(v) : null; } catch (e) { return null; }
@@ -233,6 +239,7 @@ function doGet(e) {
     .map(r => ({ name: String(r[0]), role: String(r[1]), active: r[4] !== false && String(r[4]).toLowerCase() !== 'false',
                  last: r[5] instanceof Date ? Utilities.formatDate(r[5], Session.getScriptTimeZone(), 'yyyy-MM-dd') : '' }));
   if (isAdmin_(u)) out.invites = listInvites_();
+  const fb = fbRead_(); if (fb) out.firebase = fb;
   return json_(out);
 }
 
@@ -268,6 +275,25 @@ function doPost(e) {
     return json_({ ok: true, code: code, role: role, exp: exp });
   }
 
+  if (body.action === 'setFirebase') {
+    if (!isAdmin_(u)) return json_({ ok: false, error: 'Only an Admin can change this.' });
+    const props = PropertiesService.getScriptProperties();
+    if (body.off) { props.deleteProperty('FIREBASE'); return json_({ ok: true, firebase: null }); }
+    const c = body.config || {}, s = v => String(v || '').trim();
+    const cfg = { apiKey: s(c.apiKey), authDomain: s(c.authDomain), databaseURL: s(c.databaseURL).replace(/\/+$/, ''), projectId: s(c.projectId), appId: s(c.appId) };
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(cfg.apiKey)) return json_({ ok: false, error: 'The apiKey is missing or looks wrong.' });
+    if (!/^[a-z0-9-]{3,60}$/.test(cfg.projectId)) return json_({ ok: false, error: 'The projectId is missing or looks wrong.' });
+    if (!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/.test(cfg.databaseURL))
+      return json_({ ok: false, error: 'The database URL is missing. Copy it from Realtime Database in Firebase (it ends in firebasedatabase.app or firebaseio.com).' });
+    if (cfg.authDomain && !/^[a-z0-9.-]{4,120}$/.test(cfg.authDomain)) cfg.authDomain = '';
+    if (cfg.appId && !/^[0-9a-z:]{5,80}$/.test(cfg.appId)) cfg.appId = '';
+    const old = fbRead_();
+    const room = (old && old.room) || (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    const fb = { config: cfg, room: room };
+    props.setProperty('FIREBASE', JSON.stringify(fb));
+    return json_({ ok: true, firebase: fb });
+  }
+
   if (body.action === 'live') {
     if (!canEdit_(u)) return json_({ ok: false, error: 'Only leaders can lead the band.' });
     const lv = body.live || {};
@@ -275,6 +301,29 @@ function doPost(e) {
     if (lv.stop) CacheService.getScriptCache().remove('live');
     else CacheService.getScriptCache().put('live', JSON.stringify(live), 21600); // forgotten after 6 hours
     return json_({ ok: true });
+  }
+
+  // ---- GH Show backups: copies of the projector computer's songs and settings, kept in this Google account's Drive ----
+  if (body.action === 'showBackup' || body.action === 'showBackups' || body.action === 'showBackupGet') {
+    if (!canEdit_(u)) return json_({ ok: false, error: 'Only Leaders and Admins can back up GH Show.' });
+    const folder = showBackupFolder_();
+    if (body.action === 'showBackup') {
+      const data = String(body.data || '');
+      if (!data || data.length > 45 * 1024 * 1024) return json_({ ok: false, error: 'Backup is empty or too large.' });
+      const label = String(body.label || '').replace(/[^\w .,:()-]/g, '').slice(0, 60);
+      const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
+      const f = folder.createFile('GH Show ' + stamp + (label ? ' - ' + label : '') + '.json', data, 'application/json');
+      const keep = Math.max(5, Math.min(200, +body.keep || 30));
+      const all = showBackupFiles_(folder);
+      all.slice(keep).forEach(x => { try { x.file.setTrashed(true); } catch (e) {} });
+      return json_({ ok: true, id: f.getId(), name: f.getName() });
+    }
+    if (body.action === 'showBackups') {
+      return json_({ ok: true, folderUrl: folder.getUrl(), backups: showBackupFiles_(folder).map(x => ({ id: x.file.getId(), name: x.file.getName(), size: x.file.getSize(), at: x.at })) });
+    }
+    const f = showBackupFiles_(folder).find(x => x.file.getId() === String(body.id));
+    if (!f) return json_({ ok: false, error: 'That backup was not found.' });
+    return json_({ ok: true, data: f.file.getBlob().getDataAsString() });
   }
 
   const lock = LockService.getScriptLock();
@@ -374,4 +423,19 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// GH Show backups live in one Drive folder; newest first
+function showBackupFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHOW_BACKUP_FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  const f = DriveApp.createFolder('GH Show Backups');
+  props.setProperty('SHOW_BACKUP_FOLDER', f.getId());
+  return f;
+}
+function showBackupFiles_(folder) {
+  const out = [], it = folder.getFiles();
+  while (it.hasNext()) { const file = it.next(); if (!file.isTrashed() && /\.json$/.test(file.getName())) out.push({ file: file, at: file.getDateCreated().getTime() }); }
+  return out.sort((a, b) => b.at - a.at);
 }
