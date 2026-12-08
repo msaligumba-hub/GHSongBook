@@ -306,25 +306,15 @@ function doPost(e) {
   // ---- GH Show backups: copies of the projector computer's songs and settings, kept in this Google account's Drive ----
   if (body.action === 'showBackup' || body.action === 'showBackups' || body.action === 'showBackupGet') {
     if (!canEdit_(u)) return json_({ ok: false, error: 'Only Leaders and Admins can back up GH Show.' });
-    const folder = showBackupFolder_();
-    if (body.action === 'showBackup') {
-      const data = String(body.data || '');
-      if (!data || data.length > 45 * 1024 * 1024) return json_({ ok: false, error: 'Backup is empty or too large.' });
-      const label = String(body.label || '').replace(/[^\w .,:()-]/g, '').slice(0, 60);
-      const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
-      const f = folder.createFile('GH Show ' + stamp + (label ? ' - ' + label : '') + '.json', data, 'application/json');
-      const keep = Math.max(5, Math.min(200, +body.keep || 30));
-      const all = showBackupFiles_(folder);
-      all.slice(keep).forEach(x => { try { x.file.setTrashed(true); } catch (e) {} });
-      return json_({ ok: true, id: f.getId(), name: f.getName() });
+    try { return showBackupAction_(body); }
+    catch (err) {
+      const m = String(err && err.message || err);
+      return json_({ ok: false, error: /permission|authoriz/i.test(m)
+        ? 'GH Song Book needs permission to use Google Drive. In Apps Script, choose authorizeDrive at the top and click Run once.'
+        : 'Google Drive: ' + m });
     }
-    if (body.action === 'showBackups') {
-      return json_({ ok: true, folderUrl: folder.getUrl(), backups: showBackupFiles_(folder).map(x => ({ id: x.file.getId(), name: x.file.getName(), size: x.file.getSize(), at: x.at })) });
-    }
-    const f = showBackupFiles_(folder).find(x => x.file.getId() === String(body.id));
-    if (!f) return json_({ ok: false, error: 'That backup was not found.' });
-    return json_({ ok: true, data: f.file.getBlob().getDataAsString() });
   }
+
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -423,6 +413,35 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// GH Show backups (called from doPost)
+function showBackupAction_(body) {
+  const folder = showBackupFolder_();
+  if (body.action === 'showBackup') {
+    const data = String(body.data || '');
+    if (!data || data.length > 45 * 1024 * 1024) return json_({ ok: false, error: 'Backup is empty or too large.' });
+    const label = String(body.label || '').replace(/[^\w .,:()-]/g, '').slice(0, 60);
+    const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
+    const f = folder.createFile(Utilities.newBlob(data, 'application/json', 'GH Show ' + stamp + (label ? ' - ' + label : '') + '.json'));
+    const keep = Math.max(5, Math.min(200, +body.keep || 30));
+    const all = showBackupFiles_(folder);
+    all.slice(keep).forEach(x => { try { x.file.setTrashed(true); } catch (e) {} });
+    return json_({ ok: true, id: f.getId(), name: f.getName() });
+  }
+  if (body.action === 'showBackups') {
+    return json_({ ok: true, folderUrl: folder.getUrl(), backups: showBackupFiles_(folder).map(x => ({ id: x.file.getId(), name: x.file.getName(), size: x.file.getSize(), at: x.at })) });
+  }
+  const f = showBackupFiles_(folder).find(x => x.file.getId() === String(body.id));
+  if (!f) return json_({ ok: false, error: 'That backup was not found.' });
+  return json_({ ok: true, data: f.file.getBlob().getDataAsString() });
+}
+
+// Run this once from the Apps Script editor so GH Song Book may use Google Drive for GH Show backups.
+function authorizeDrive() {
+  const f = showBackupFolder_();
+  Logger.log('GH Show backups folder: ' + f.getUrl());
 }
 
 // GH Show backups live in one Drive folder; newest first
