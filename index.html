@@ -533,7 +533,7 @@ details.help summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
       <button data-m="place">2 · Place chords</button>
     </div>
     <div id="textWrap">
-    <details class="help"><summary>How to write a song here</summary>Put each section under a label in square brackets, like <b>[Verse 1]</b>. Type chords on their own line, directly above the syllable they land on. To play sections in a different order, add a line like <b>Order: Intro, Verse 1, Chorus, Chorus</b>. Without it, sections play in the order they're written.</details>
+    <details class="help"><summary>How to write a song here</summary>Put each section under a label in square brackets, like <b>[Verse 1]</b>. An <b>empty line</b> inside a section splits it into two parts (Verse 1 and Verse 1 · 2), the same as a new slide in GH Show, so the leader and the projector stay together. Type chords on their own line, directly above the syllable they land on. To play sections in a different order, add a line like <b>Order: Intro, Verse 1, Chorus, Chorus</b>. Without it, sections play in the order they're written.</details>
     <div class="secbar">
       <select id="secPick" aria-label="Add a section label">
         <option value="">+ Add section…</option>
@@ -988,7 +988,7 @@ function songMeta(text){const t=String(text||"");const b=t.match(/^\s*(?:tempo|b
   return{bpm:b?Math.max(30,Math.min(260,+b[1])):0,time:ts?ts[1]+"/"+ts[2]:"",link:lk?lk[1]:""}}
 function stripMeta(text){return String(text||"").replace(/^\s*(tempo|bpm|time|link)\s*:.*\n?/gim,"")}
 function withMeta(text,bpm,time,link){if(link===undefined)link=songMeta(text).link;const head=[];if(+bpm)head.push("Tempo: "+(+bpm));if(time&&time!=="4/4")head.push("Time: "+time);if(/^https:\/\/\S+$/.test(String(link||"").trim()))head.push("Link: "+String(link).trim());return(head.length?head.join("\n")+"\n":"")+stripMeta(text).replace(/^\n+/,"")}
-function parse(text){
+function parse(text,whole){
   const secs={},list=[];let order=null,s=null;
   for(const raw of text.replace(/\r/g,"").split("\n")){
     const m=raw.match(/^\s*\[(.+?)\]\s*$/);
@@ -999,17 +999,23 @@ function parse(text){
     if(!s){if(raw.trim()){s={name:"Song",lines:[]};secs.song=s;list.push(s)}else continue}
     s.lines.push(raw.replace(/\s+$/,""));
   }
-  for(const x of list){const out=[];const L=x.lines;
+  for(const x of list){const out=[];const L=x.lines;x.splits=[];
     for(let i=0;i<L.length;i++){const l=L[i];
+      if(!l.trim()){if(out.length&&x.splits[x.splits.length-1]!==out.length)x.splits.push(out.length);continue}   // empty line = a split (same as GH Show)
       if(isChordLine(l)){const nxt=L[i+1];
         if(nxt!==undefined&&nxt.trim()&&!isChordLine(nxt)&&!/^\s*\[/.test(nxt)){out.push({c:l,w:nxt});i++}
         else out.push({c:l,w:""});
-      }else if(l.trim())out.push({c:"",w:l});
+      }else out.push({c:"",w:l});
     }
     x.rows=out;x.hasWords=out.some(r=>r.w.trim());
+    x.splits=x.splits.filter(n=>n<out.length);
   }
-  const seq=(order||list.map(x=>x.name)).map(n=>secs[n.toLowerCase()]).filter(Boolean);
-  const flow=seq.length?seq:list,out=[];
+  // a section split with empty lines becomes several parts, named like GH Show: Verse, Verse · 2, Verse · 3
+  const piecesOf=x=>{if(whole||!x.hasWords||!x.splits.length)return[x];const cuts=[0,...x.splits,x.rows.length],ps=[];
+    for(let k=0;k<cuts.length-1;k++){const rows=x.rows.slice(cuts[k],cuts[k+1]);if(!rows.length)continue;ps.push({name:k?`${x.name} · ${ps.length+1}`:x.name,base:x.name,lines:[],rows,hasWords:rows.some(r=>r.w.trim())})}
+    return ps.length?ps:[x]};
+  const seq0=(order||list.map(x=>x.name)).map(n=>secs[n.toLowerCase()]).filter(Boolean);
+  const seq=[].concat(...seq0.map(piecesOf)),flow=seq.length?seq:[].concat(...list.map(piecesOf)),out=[];
   // one tab per distinct section: a section whose chords and lyrics were already shown gets no new tab
   const seen=new Map();out.flow=[];
   for(const x of flow){const sig=x.rows.map(r=>r.c.replace(/\s+/g," ").trim()+"|"+r.w.replace(/\s+/g," ").trim().toLowerCase()).join("\n");
@@ -1297,7 +1303,7 @@ function printSet(){const st=curSet();if(!st||!st.ids.length)return;
   const list=st.ids.map(id=>songs.find(x=>x.id===id)).filter(Boolean);
   h+=list.map(sg=>{shift=setKeyShift(sg.id);printKey=sg.key||"";return`<li>${esc(sg.title)}${sg.key?` — ${esc(tBy(sg.key,shift))}`:""}</li>`}).join("")+`</ol></header>`;
   for(const sg of list){shift=setKeyShift(sg.id);printKey=sg.key||"";const m=songMeta(sg.text);
-    const secs=parse(sg.text),ord=(String(sg.text).match(/^\s*order\s*:\s*(.+)$/im)||[])[1];
+    const secs=parse(sg.text,true),ord=(String(sg.text).match(/^\s*order\s*:\s*(.+)$/im)||[])[1];
     h+=`<article class="pa-song"><h2>${esc(sg.title)}</h2><p class="pa-meta">${esc([sg.artist,sg.key&&("Key "+tBy(sg.key,shift)),m.bpm&&(m.bpm+" BPM"),m.time&&m.time!=="4/4"&&m.time].filter(Boolean).join(" · "))}</p>`+
       (ord?`<p class="pa-ord"><b>Order:</b> ${esc(ord)}</p>`:"")+
       secs.map(p=>`<section><h3>${esc(p.name)}</h3>${p.rows.map(rowHTML).join("")}</section>`).join("")+`</article>`}
